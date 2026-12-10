@@ -5,7 +5,7 @@ import { playSplash } from './splash.js?v=6931879ad9';
 /* Куда отправлять сборку */
 const recipient = 'myxagent';
 /* Подарки на выбор: [название, что получит клиент] */
-const BON={qr:['Макет таблички с QR-кодом','Готовый файл, останется напечатать. Посетитель наводит камеру и попадает на запись, отзывы или в Telegram.'],vid:['Видео вашего приложения','15 секунд: ваша иконка, ваше название, приложение открывается. Можно выложить в сторис.'],spy:['Проверка тайным клиентом','Напишу вам как обычный покупатель и расскажу, где могут теряться заявки.'],stk:['Стикеры для Telegram','Набор с вашим логотипом и фразами, которые у вас в ходу.']};
+const BON={spy:['Проверка тайным клиентом','Напишем вам как обычный покупатель и расскажем, где могут теряться заявки.'],vid:['Видео вашего приложения','15 секунд: ваша иконка, ваше название, приложение открывается. Можно выложить в сторис.'],qr:['Макет таблички с QR-кодом','Готовый файл, останется напечатать. Посетитель наводит камеру и попадает на запись, отзывы или в Telegram.']};
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rub=n=>Math.round(n).toLocaleString('ru-RU').replace(/\s/g,' ')+' ₽',fp=p=>p?rub(p):'Бесплатно';
 const range=n=>[...Array(n).keys()];
@@ -123,16 +123,23 @@ buy:['О том, что товар кончился, вы узнаёте, ког
 sync:['Один и тот же заказ вводят дважды: у себя и в 1С или кассу.','Заказ из приложения сам попадает в 1С или кассу.'],
 time:['Сколько часов отработал сотрудник, вы знаете с его слов.','Сотрудник нажимает кнопку в начале и в конце смены, часы считаются сами.']
 };
-const PROB={
- cl:[['',null],['Долго отвечаем',['ai','book','shop','calc','photo']],['Клиенты не возвращаются',['bonus','remind','pass','friend','vip','partner']],['Спрашивают «ну что там?»',['track','remind','ai']],['Хочу больше продаж',['shop','opay','repeat','cert','gallery','review']],['Все 17',['book','shop','calc','photo','track','cert','opay','repeat','ai','bonus','remind','pass','friend','partner','vip','gallery','review']]],
- inn:[['',null],['Сводим таблицы руками',['merge','auto','plan','sync']],['Не вижу, что происходит',['auto','alert','report','freport','crm']],['Где-то теряются деньги',['debt','approve','stock','buy','plan','pay']],['Всё держится на мне',['task','check','kb','docs','approve','alert']],['Путаница с людьми',['shift','time','pay','check','kb']],['Все 19',['auto','merge','report','plan','alert','debt','approve','stock','buy','sync','task','check','freport','docs','crm','shift','time','pay','kb']]]
-},TIN={salon:['pay','auto','shift','stock','check','crm'],beauty:['shift','pay','stock','crm','check','auto'],mat:['merge','stock','debt','sync','buy','auto'],auto:['task','auto','buy','pay','docs','alert'],tour:['check','auto','docs','task','merge','crm'],base:['check','task','auto','freport','buy','shift'],fit:['auto','shift','crm','pay','debt','kb'],food:['check','auto','buy','shift','stock','alert'],flower:['stock','buy','auto','task','pay','alert'],repair:['freport','docs','approve','merge','task','debt'],other:['auto','task','crm','docs','merge','debt']},INNER=PROB.inn.at(-1)[1];
+const OUTER=['book','shop','calc','photo','track','cert','opay','repeat','ai','bonus','remind','pass','friend','partner','vip','gallery','review'],INNER=['auto','merge','report','plan','alert','debt','approve','stock','buy','sync','task','check','freport','docs','crm','shift','time','pay','kb'];
+/* Первые плитки сферы: [для клиентов, для владельца]. Они сразу включены */
+const FIRST={salon:[['book','remind','bonus'],['pay','auto','shift']],beauty:[['book','remind','photo'],['shift','pay','stock']],mat:[['shop','calc','track'],['stock','debt','merge']],auto:[['book','track','remind'],['task','auto','buy']],tour:[['book','calc','remind'],['check','auto','docs']],base:[['book','shop','remind'],['check','task','auto']],fit:[['book','pass','remind'],['auto','shift','crm']],food:[['shop','track','bonus'],['check','auto','buy']],flower:[['shop','photo','remind'],['stock','buy','auto']],repair:[['calc','photo','track'],['freport','docs','approve']],other:[['book','shop','bonus'],['auto','task','crm']]};
+/* Что показать следом во второй колонке. В первой следом идут функции из top */
+const TIN={salon:['pay','auto','shift','stock','check','crm'],beauty:['shift','pay','stock','crm','check','auto'],mat:['merge','stock','debt','sync','buy','auto'],auto:['task','auto','buy','pay','docs','alert'],tour:['check','auto','docs','task','merge','crm'],base:['check','task','auto','freport','buy','shift'],fit:['auto','shift','crm','pay','debt','kb'],food:['check','auto','buy','shift','stock','alert'],flower:['stock','buy','auto','task','pay','alert'],repair:['freport','docs','approve','merge','task','debt'],other:['auto','task','crm','docs','merge','debt']};
+const base=()=>FIRST[S.n].flat(),columns=()=>[[...FIRST[S.n][0],...D().top,...OUTER].filter(k=>OUTER.includes(k)),[...FIRST[S.n][1],...D().top,...TIN[S.n],...INNER].filter(k=>INNER.includes(k))].map(a=>[...new Set(a)]);
+/* Плитка обещает результат, а не называет функцию */
+const WIN={book:'Сами записываются',shop:'Заказывают без переписки',calc:'Сами узнают цену',photo:'Присылают фото вместо объяснений',track:'Видят, что с заказом',cert:'Дарят ваши услуги друзьям',opay:'Сразу оплачивают',repeat:'Повторяют заказ в одно нажатие',ai:'Получают ответ сразу',bonus:'Копят баллы и приходят снова',remind:'Не забывают о вас',pass:'Видят, сколько визитов осталось',friend:'Приводят друзей',partner:'Получают скидки у партнёров',vip:'Видят свою личную цену',gallery:'Видят работы до и после',review:'Говорят вам, что не так',
+auto:'Утром отчёт в телефоне',merge:'Таблицы сводятся сами',report:'Главные цифры за минуту',plan:'Видно, кто отстаёт от плана',alert:'О проблеме узнаёте сразу',debt:'Видно, кто вам должен',approve:'Траты одобряете с телефона',stock:'Остатки видны с телефона',buy:'Список закупки собирается сам',sync:'Данные не вводят дважды',task:'Видно, кто что сделал',check:'На смене ничего не забыли',freport:'Видите работу, не выезжая',docs:'Договор готов за минуту',crm:'Видно, кто давно не приходил',shift:'Видно, кто завтра на смене',time:'Видно, кто сколько отработал',pay:'Зарплата считается сама',kb:'Новички учатся сами'};
+/* Уведомление при открытии: показываем первое, что есть в приложении */
+const NOTE={auto:()=>['Отчёт за вчера',`Выручка ${rub(184300)}, заказов 27`],pay:()=>['Зарплата посчитана',`${D().sf[0]}: ${rub(42600)} за неделю`],debt:()=>['Сегодня срок оплаты',`Два клиента должны вам ${rub(86000)}`],freport:()=>['Новый фотоотчёт',`${D().sf[0]}: этап готов, 3 фото`]};
 const VIEWS={home:'На айфоне',tg:'В Telegram',app:'Внутри'};
 let S;
 const demo=()=>({sel:0,slot:null,ok:false,cart:{},calc:null,pic:false,step:1,cert:3000,pts:350,rem:[true,true],left:5,fr:2,vip:true,ba:50,star:0,stock:[12,4,8],done:[true,false,false],old:true,sh:[[1,1,0,0,1],[0,1,1,1,0],[1,0,1,1,1]],pct:40,paid:false,chat:[],when:'09:00',merged:false,al:[0,0,0],ap:['','',''],ch:[1,1,0,0],fp:'',doc:0,db:[0,0,0],les:2,sy:[1,1,0],work:false});
 /* client: сфера и, если указано, название из личной ссылки. picked: сфера уже известна */
 let client=null;
-const fresh=()=>S={name:client?.name||'',n:client?.niche||'other',picked:Boolean(client),field:'',dark:S?.dark||false,f:[],more:false,mode:'cl',prob:0,gift:'',page:1,view:'app',from:'home',tab:'home',...demo()};fresh();
+const fresh=()=>S={name:client?.name||'',n:client?.niche||'other',picked:Boolean(client),field:'',dark:S?.dark||false,f:client?FIRST[client.niche].flat():[],rows:3,touched:false,price:false,gift:'',page:1,view:'app',from:'home',tab:'home',...demo()};fresh();
 const D=()=>NI[S.n],nm=()=>S.name.trim()||D().ex,ord=()=>Object.keys(FN).filter(k=>S.f.includes(k)),letter=()=>{const w=nm().match(/«([^»]+)/)?.[1]||nm();return esc([...w][0].toUpperCase())};
 const st=()=>'<div class="isl"></div><div class="st"><span>9:41</span><i class="bat"></i></div>';
 const qty=(a,i,v,n)=>`<span class="q"><button data-a="${a}" data-v="${i},-1" aria-label="Меньше: ${n}">−</button><b>${v}</b><button data-a="${a}" data-v="${i},1" aria-label="Больше: ${n}">+</button></span>`;
@@ -182,38 +189,38 @@ const home=()=>`<div class="home">${st()}${!S.f.length||S.f.includes('remind')&&
 const tgv=()=>`<div class="tg"><div class="tgh">${st()}<div><span class="ai">${letter()}</span><span><b>${esc(nm())}</b><br>бот</span></div></div><div class="bub">${art(S.n)}<p><b>Здравствуйте!</b><br>${D().tag}. ${S.f.length?'В приложении: '+ord().filter(k=>!INNER.includes(k)).slice(0,4).map(k=>FN[k][0].toLowerCase()).join(', ')+(ord().some(k=>!INNER.includes(k))?'.':'всё нужное для работы.'):'Откройте приложение, это займёт секунду.'}</p></div><button class="ab" data-a="open" data-v="tg">Открыть приложение</button></div>`;
 const tiles=a=>`<div class="tl">${a.map(k=>`<button data-a="tab" data-v="${k}">${ic(k)}${FN[k][0]}</button>`).join('')}</div>`;
 function appv(){const d=D();if(S.tab!=='home'&&!S.f.includes(S.tab))S.tab='home';const o=ord(),cl=o.filter(k=>!INNER.includes(k)),inn=o.filter(k=>INNER.includes(k)),h=S.tab==='home',tb=['home',...[...cl,...inn].slice(0,3)],tgb=S.from==='tg'?'<div class="tgb"><span>Закрыть</span><span>Telegram</span></div>':'';
- return `<div class="hd">${st()}${tgb}${h?'':`<div class="t"><button data-a="tab" data-v="home" aria-label="На главную">${ic('back')}</button><div><h3>${FN[S.tab][0]}</h3><small>${['auto','report','plan','alert','approve','debt','pay'].includes(S.tab)?'Видит владелец':INNER.includes(S.tab)?'Видят владелец и сотрудники':esc(nm())}</small></div></div>`}</div><div class="bd ${h?'m':''}">${h?`<div class="hero"><h3>${esc(nm())}</h3><p>${d.tag}</p>${art(S.n)}</div>${cl.length?tiles(cl):''}${inn.length?`<p class="cap">Для владельца и сотрудников</p>${tiles(inn)}`:''}${o.length?'':'<p class="cap">Выберите функции, и они появятся здесь.</p>'}`:X[S.tab](d)}</div><div class="tabs">${tb.map(k=>`<button data-a="tab" data-v="${k}" class="${k===S.tab?'on':''}">${ic(k)}${k==='home'?'Главная':FN[k][2]}</button>`).join('')}</div>`}
+ return `<div class="hd">${st()}${tgb}${h?'':`<div class="t"><button data-a="tab" data-v="home" aria-label="На главную">${ic('back')}</button><div><h3>${FN[S.tab][0]}</h3><small>${['auto','report','plan','alert','approve','debt','pay'].includes(S.tab)?'Видит владелец':INNER.includes(S.tab)?'Видят владелец и сотрудники':esc(nm())}</small></div></div>`}</div><div class="bd ${h?'m':''}">${h?`<div class="hero"><h3>${esc(nm())}</h3><p>${d.tag}</p>${art(S.n).replace('<svg ','<svg preserveAspectRatio="xMidYMid slice" ')}</div>${cl.length?tiles(cl):''}${inn.length?`<p class="cap">Для владельца и сотрудников</p>${tiles(inn)}`:''}${o.length?'':'<p class="cap">Выберите функции, и они появятся здесь.</p>'}`:X[S.tab](d)}</div><div class="tabs">${tb.map(k=>`<button data-a="tab" data-v="${k}" class="${k===S.tab?'on':''}">${ic(k)}${k==='home'?'Главная':FN[k][2]}</button>`).join('')}</div>`}
 function phone(keep,anim){const y=keep?$('#scr .bd')?.scrollTop||0:0,e=$('#scr');e.className='scr'+(S.dark&&S.view==='app'?' dark':'')+(anim?' open':'');e.innerHTML={home,tg:tgv,app:appv}[S.view]();if(keep&&$('#scr .bd'))$('#scr .bd').scrollTop=y;$('#views').innerHTML=Object.entries(VIEWS).map(([k,t])=>`<button data-a="view" data-v="${k}" aria-pressed="${k===S.view}">${t}</button>`).join('')}
-const card=k=>`<button class="f" data-a="fn" data-v="${k}" aria-pressed="${S.f.includes(k)}"><span>${ic(k)}</span><span><b>${FN[k][0]}</b><small>${FN[k][1]}</small></span></button>`;
-/* Стрелки видны, только когда в эту сторону есть что листать */
-function arrows(){document.querySelectorAll('.hs').forEach(h=>{const s=h.firstElementChild,l=s.scrollLeft>8,r=s.scrollLeft+s.clientWidth<s.scrollWidth-8;h.toggleAttribute('data-l',l);h.toggleAttribute('data-r',r);h.querySelector('.arl').hidden=!l;h.querySelector('.arr').hidden=!r})}
-document.addEventListener('scroll',e=>{if(e.target.parentElement?.matches('.hs'))arrows()},{capture:true,passive:true});
-addEventListener('resize',arrows);
-document.addEventListener('click',e=>{const b=e.target.closest('[data-slide]');if(!b)return;const s=b.parentElement.firstElementChild;haptic('tap');s.scrollBy({left:b.dataset.slide*s.clientWidth*.7,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
+const tile=k=>{if(!k)return'<span></span>';const on=S.f.includes(k),was=base().includes(k);return`<button class="t ${on?'on':was?'off':'new'}" data-a="fn" data-v="${k}" aria-pressed="${on}"><span class="ti">${ic(k)}</span><b>${WIN[k]}</b><small>${on||!was?FN[k][0]:'Вернуть'}</small><i aria-hidden="true">${on?'✕':was?'↺':'＋'}</i></button>`};
 function side(){const d=D(),R=document.documentElement.style;R.setProperty('--c',d.c);R.setProperty('--p2',d.p);$('#pl').innerHTML=$('#pr').innerHTML=art(S.n);
- document.documentElement.toggleAttribute('data-pick',!S.picked);$('#ttl').textContent=S.picked?client?.name||'Ваше приложение':'Чем вы занимаетесь?';$('#lead').textContent=S.picked?'Отметьте, что вам пригодится. В конце выберите подарок.':'Нажмите на свою сферу. Покажем, каким может быть ваше приложение.';
+ document.documentElement.toggleAttribute('data-pick',!S.picked);$('#ttl').textContent=S.picked?client?.name||'Ваше приложение':'Чем вы занимаетесь?';$('#lead').textContent=S.picked?'Мы собрали основу. Уберите лишнее, в конце выберите подарок.':'Нажмите на свою сферу. Покажем, каким может быть ваше приложение.';
  $('#again').hidden=!S.picked||Boolean(client);$('#own').hidden=!S.picked||S.n!=='other'||Boolean(client?.name);
  $('#niches').innerHTML=S.picked?'':Object.entries(NI).map(([k,x],i)=>`<button data-a="niche" data-v="${k}" style="--i:${i};--c:${x.c};--p2:${x.p};--p1:color-mix(in srgb,${x.c} 42%,#fff);--p3:color-mix(in srgb,${x.c} 52%,#140a18)">${art(k)}<span>${x.t}</span></button>`).join('');
- const P=PROB[S.mode],list=S.more?P[S.prob][1]||(S.mode==='cl'?d.top:TIN[S.n]):[...new Set([...d.top,...S.f])],px=$('.pr')?.scrollLeft||0;
- $('#funcs').innerHTML=`<h2>Что вам пригодится?</h2>${S.more?`<div class="md" role="group" aria-label="Для кого">${[['cl','Для клиентов','Продажи, запись, бонусы'],['inn','Внутри компании','Отчёты, таблицы, команда']].map(x=>`<button data-a="mode" data-v="${x[0]}" aria-pressed="${S.mode===x[0]}"><b>${x[1]}</b><small>${x[2]}</small></button>`).join('')}</div><div class="hs hp"><div class="pr" role="group" aria-label="Проблема">${P.map((x,i)=>`<button data-a="prob" data-v="${i}" aria-pressed="${S.prob===i}">${x[0]||`Для сферы «${d.t.replace(/­/g,'')}»`}</button>`).join('')}</div><button class="ar arl" data-slide="-1" aria-label="Назад по списку" tabindex="-1" hidden>‹</button><button class="ar arr" data-slide="1" aria-label="Показать ещё" tabindex="-1" hidden>›</button></div>`:''}<div class="fs">${list.map(card).join('')}</div>${S.more?'':'<button class="ghost morb" data-a="more">Показать другие функции</button>'}`;if(S.more)$('.pr').scrollLeft=px;arrows();
- $('#count').textContent=S.f.length?`Выбрано: ${S.f.length}`:'Отметьте хотя бы одну функцию';$('.bar .main').hidden=!S.f.length;
- $('#sum').innerHTML=`<p class="small">Товары, цены и цифры в телефоне показаны для примера.</p>${S.more?'<div class="row"><button class="ghost" data-a="poster">Картинка для чата</button><button class="ghost" data-a="reset">Начать заново</button></div>':''}`}
+ const cols=columns(),full=S.rows>=Math.max(...cols.map(c=>c.length));
+ $('#funcs').innerHTML=S.picked?`<div class="ts"><h2>Для клиентов</h2><h2>Для вас</h2>${range(S.rows).map(i=>tile(cols[0][i])+tile(cols[1][i])).join('')}</div>${full?'':'<button class="ghost morb" data-a="more">Показать ещё</button>'}`:'';
+ $('#count').textContent=S.f.length?`Выбрано: ${S.f.length}`:'Можно взять только подарок';
+ $('#sum').innerHTML=`<p class="small">Товары, цены и цифры в телефоне показаны для примера.</p>${full?'<div class="row"><button class="ghost" data-a="poster">Картинка для чата</button><button class="ghost" data-a="reset">Начать заново</button></div>':''}`}
+/* Уведомление живёт поверх экрана телефона, поэтому не пропадает при перерисовке */
+function hideNote(){clearTimeout(hideNote.t);$('#ntf').hidden=true}
+function showNote(){hideNote();const k=Object.keys(NOTE).find(k=>S.f.includes(k));if(!S.picked||!k||!$('#fin').hidden)return;const[a,b]=NOTE[k]();hideNote.t=setTimeout(()=>{const n=$('#ntf');n.dataset.v=k;n.innerHTML=`<span class="ai">${letter()}</span><span><b>${a}</b><br>${b}</span>`;n.hidden=false;hideNote.t=setTimeout(hideNote,5000)},700)}
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),mix=(a,b,p)=>'#'+hex(a).map((x,i)=>Math.round(x*p+hex(b)[i]*(1-p)).toString(16).padStart(2,'0')).join('');
 function boom(){if('lite' in document.documentElement.dataset||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const c=document.createElement('canvas'),x=c.getContext('2d'),W=c.width=innerWidth,H=c.height=innerHeight,P=[D().p,'#ffffff',mix(D().c,'#ffffff',.5)],a=range(110).map(i=>({x:W/2,y:H*.4,u:(Math.random()-.5)*19,v:-Math.random()*17-3,r:Math.random()*6,s:6+Math.random()*9,c:P[i%3]}));c.className='boom';$('#fin').append(c);let t=0;(function f(){x.clearRect(0,0,W,H);for(const p of a){p.x+=p.u;p.y+=p.v;p.v+=.5;p.u*=.985;p.r+=.12;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()}if(++t<130)requestAnimationFrame(f);else c.remove()})()}
 /* Телефон один: он переезжает с главной на итог. big: на маленьком экране показан целиком */
 function movePhone(to){to.append($('#views'),$('#scr').parentElement,$('#big'))}
 function setBig(on){document.documentElement.toggleAttribute('data-big',on);$('#big').textContent=on?'Свернуть телефон':'Посмотреть целиком';$('#big').setAttribute('aria-expanded',on)}
 function placePhone(){movePhone(($('#fin').hidden?null:$('#try'))||$('.stick'))}
-const giftNote=()=>S.gift?BON[S.gift][1]:'Нажмите на тот, который нравится.',sendText=()=>S.gift?'Отправить и получить подарок':'Отправить';
+const giftNote=()=>S.gift?BON[S.gift][1]:'Нажмите на тот, который нравится.';
 function finView(){movePhone($('.stick'));const back=(a,t)=>`<div class="ft"><button class="ghost" data-a="${a}">${t}</button></div>`,F=$('#fin');
- if(S.page===1)F.innerHTML=`<div class="fw sumv">${back('fx','Назад к выбору')}<h2>Ваше приложение готово</h2><div class="res"><section class="try" id="try" aria-label="Ваше приложение"></section><div><h3 class="gh">Выберите подарок</h3><div class="bon" role="group" aria-label="Подарок">${Object.entries(BON).map(([k,x])=>`<button data-a="gift" data-v="${k}" aria-pressed="${S.gift===k}"><img src="./img/gift-${k}.${k==='spy'||k==='stk'?'svg':'jpg'}" alt="" width="64" height="64"><b>${x[0]}</b></button>`).join('')}</div><p class="gn" id="gn" role="status">${giftNote()}</p><details class="det"><summary>Что изменится в работе и что входит</summary><div class="chg">${ord().map(k=>`<article><span class="ci">${ic(k)}</span><h4>${FN[k][0]}</h4><div><p class="nw"><small>Сейчас</small>${SUM[k][0]}</p><p class="wl"><small>С приложением</small>${SUM[k][1]}</p></div></article>`).join('')}</div><ul class="inc"><li>Иконка приложения на телефоне, без App Store</li><li>То же приложение внутри Telegram</li><li>Панель, где вы сами меняете цены, товары и тексты</li><li>Запуск и обучение: покажем вам и сотрудникам, как пользоваться</li></ul></details></div></div></div><div class="go"><a class="main" id="s-tg" target="_blank" rel="noopener" data-a="tgsend">${sendText()}</a><small>В чате останется нажать «Отправить»</small></div>`;
- if(S.page===2)F.innerHTML=`<div class="fw">${back('prev','Назад')}<h2>Осталось отправить сообщение</h2><section class="snd"><p>Текст уже в чате Telegram, нажмите там «Отправить». Если поле пустое, скопируйте текст и вставьте его в чат.</p><div class="row"><a class="main lk" id="s-tg" target="_blank" rel="noopener">Открыть чат</a><button class="ghost" data-a="tgcopy">Скопировать текст</button></div></section></div>`;
+ if(S.page===1)F.innerHTML=`<div class="fw sumv">${back('fx','Назад к выбору')}<h2>${S.f.length?'Ваше приложение готово':'Выберите подарок'}</h2><div class="res">${S.f.length?'<section class="try" id="try" aria-label="Ваше приложение"></section>':''}<div>${S.f.length?'<h3 class="gh">Выберите подарок</h3>':''}<p class="free">Бесплатно, ни к чему не обязывает. Пришлём за 2 рабочих дня.</p><div class="bon" role="group" aria-label="Подарок">${Object.entries(BON).map(([k,x])=>`<button data-a="gift" data-v="${k}" aria-pressed="${S.gift===k}"><img src="./img/gift-${k}.${k==='spy'?'svg':'jpg'}" alt="" width="64" height="64"><b>${x[0]}</b></button>`).join('')}</div><p class="gn" id="gn" role="status">${giftNote()}</p>${S.f.length?`<details class="det"><summary>Что изменится в работе и что входит</summary><div class="chg">${ord().map(k=>`<article><span class="ci">${ic(k)}</span><h4>${FN[k][0]}</h4><div><p class="nw"><small>Сейчас</small>${SUM[k][0]}</p><p class="wl"><small>С приложением</small>${SUM[k][1]}</p></div></article>`).join('')}</div><ul class="inc"><li>Иконка приложения на телефоне, без App Store</li><li>То же приложение внутри Telegram</li><li>Панель, где вы сами меняете цены, товары и тексты</li><li>Запуск и обучение: покажем вам и сотрудникам, как пользоваться</li></ul></details>`:''}</div></div></div><div class="go"><a class="main" data-send="gift" target="_blank" rel="noopener">Забрать подарок</a><a class="ghost" data-send="price" target="_blank" rel="noopener">${S.gift?'Подарок + узнать цену и срок':'Узнать цену и срок'}</a><small>В чате останется нажать «Отправить»</small></div>`;
+ if(S.page===2)F.innerHTML=`<div class="fw">${back('prev','Назад')}<h2>Осталось отправить сообщение</h2><section class="snd"><p>Текст уже в чате Telegram, нажмите там «Отправить». Если поле пустое, скопируйте текст и вставьте его в чат.</p><div class="row"><a class="main lk" data-send="again" target="_blank" rel="noopener">Открыть чат</a><button class="ghost" data-a="tgcopy">Скопировать текст</button></div></section></div>`;
  placePhone();links()}
 const all=()=>{side();phone()};
 function toast(t){$('#toast').textContent=t;$('#toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('#toast').hidden=true,2400)}
 const one=t=>t.replace(/\s+/g,' ').trim();
-const text=()=>['Сборка приложения',one(S.name)&&`Компания: ${one(S.name)}`,`Сфера: ${S.n==='other'&&one(S.field)||D().t.replace(/­/g,'')}`,`Подарок: ${S.gift?BON[S.gift][0]:'не выбран'}`].filter(Boolean).join('\n')+`\n\nФункции:\n${ord().map(k=>'• '+FN[k][0]).join('\n')}\n\nПосчитайте, пожалуйста, стоимость и срок.`;
-const tgUrl=()=>`https://t.me/${recipient}?text=${encodeURIComponent(text())}`;
+/* Клиент видит этот текст и отправляет от своего имени: пишем нейтрально, цену просим, только если выбрал сам */
+const text=(price=S.price)=>{const names=a=>a.map(k=>FN[k][0].toLowerCase().replace('ии-','ИИ-').replace('1с','1С')).join(', '),b=base(),keep=ord().filter(k=>b.includes(k)),add=ord().filter(k=>!b.includes(k)),drop=b.filter(k=>!S.f.includes(k)),g=S.gift&&`«${BON[S.gift][0]}»`;
+ return[`Здравствуйте! ${!g?'Хочу узнать цену и срок.':price?`Хочу подарок ${g} и узнать цену и срок.`:`Пока хочу только подарок: ${g}.`}`,'',one(S.name)?`Компания: ${one(S.name)}`:null,`Сфера: ${S.n==='other'&&one(S.field)||D().t.replace(/­/g,'')}`,keep.length&&(add.length||drop.length?`Нужно: ${names(keep)}`:`Готовый набор без изменений: ${names(keep)}`),add.length&&`Добавлено: ${names(add)}`,drop.length&&`Не нужно: ${names(drop)}`].filter(x=>x===''||x).join('\n')};
+const tgUrl=price=>`https://t.me/${recipient}?text=${encodeURIComponent(text(price))}`;
 /* Внутри Telegram: страница сама понимает, что её открыл бот */
 let inTg=false;
 function tgInit(webApp) {
@@ -225,19 +232,18 @@ function goBack(){if(!$('#poster').hidden)A.px();else if(!$('#fin').hidden)S.pag
 function syncScreen(){const over=!$('#fin').hidden||!$('#poster').hidden;showScreen(over,over||S.picked&&!client)}
 /* Новый экран мягко появляется */
 function enter(){const p=$('.page');p.classList.remove('in');void p.offsetWidth;p.classList.add('in')}
-const PICK=new Set(['niche','fn','mode','prob','gift','view']),MAIN=new Set(['fin','more','big']);
-function links(){if($('#s-tg'))$('#s-tg').href=tgUrl()}
+const PICK=new Set(['niche','fn','gift','view']),MAIN=new Set(['fin','more','big']);
+function links(){document.querySelectorAll('[data-send]').forEach(a=>a.href=tgUrl({gift:false,price:true}[a.dataset.send]))}
 function go(n){S.page=n;finView();syncScreen();$('#fin').scrollTop=0}
 async function clip(t,msg){let ok=true;try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();ok=document.execCommand('copy');a.remove()}toast(ok?msg:'Не удалось скопировать')}
 const pair=v=>v.split(',').map(Number),up=(k,v)=>{S[k]=v;phone(1)};
 const A={
  paid(){up('paid',!S.paid)},ask(v){S.chat=[...S.chat,+v].slice(-3);phone();const b=$('#scr .bd');b.scrollTop=b.scrollHeight},when(v){up('when',v)},merged(){up('merged',!S.merged)},al(v){S.al[v]=1;phone(1)},alr(){up('al',[0,0,0])},ap(v){const[i,y]=pair(v);S.ap[i]=y?'Одобрено':'Отклонено';phone(1)},ch(v){S.ch[v]=S.ch[v]?0:1;phone(1)},fp(v){up('fp',v)},doc(v){up('doc',+v)},db(v){S.db[v]=1;phone(1)},les(){up('les',S.les<4?S.les+1:0)},sy(v){S.sy[v]=S.sy[v]?0:1;phone(1)},work(){up('work',!S.work)},
- fin(){if(!S.f.length)return toast('Отметьте хотя бы одну функцию');$('#fin').hidden=false;document.body.style.overflow='hidden';setBig(false);S.view='app';S.tab='home';phone();go(1);boom()},fx(){$('#fin').hidden=true;setBig(false);placePhone();document.body.style.overflow='';all()},
- big(){setBig(!document.documentElement.hasAttribute('data-big'))},more(){S.more=true;side()},
- prev(){go(S.page-1)},gift(v){S.gift=S.gift===v?'':v;document.querySelectorAll('.bon button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.gift));$('#gn').textContent=giftNote();$('#s-tg').textContent=sendText();links()},
- mode(v){S.mode=v;S.prob=0;side();$('.pr').scrollLeft=0;arrows()},prob(v){S.prob=+v;side()},
- niche(v){Object.assign(S,demo(),{n:v,tab:'home',picked:true});all();scrollTo(0,0);enter()},repick(){S.picked=false;setBig(false);all();scrollTo(0,0);enter()},
- fn(v){if(S.f.includes(v))S.f=S.f.filter(x=>x!==v);else{S.f.push(v);S.tab=v;S.view='app'}all();$(`.f[data-v=${v}]`)?.focus({preventScroll:true})},
+ fin(){hideNote();S.touched=true;$('#fin').hidden=false;document.body.style.overflow='hidden';setBig(false);S.view='app';S.tab='home';phone();go(1);if(S.f.length)boom()},fx(){$('#fin').hidden=true;setBig(false);placePhone();document.body.style.overflow='';all()},
+ big(){setBig(!document.documentElement.hasAttribute('data-big'))},more(){S.rows+=2;S.touched=true;side()},note(){const k=$('#ntf').dataset.v;hideNote();S.view='app';S.tab=k;phone()},
+ prev(){go(S.page-1)},gift(v){S.gift=S.gift===v?'':v;document.querySelectorAll('.bon button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.gift));$('#gn').textContent=giftNote();$('[data-send=price]').textContent=S.gift?'Подарок + узнать цену и срок':'Узнать цену и срок';links()},
+ niche(v){Object.assign(S,demo(),{n:v,tab:'home',view:'app',picked:true,f:FIRST[v].flat(),rows:3});all();scrollTo(0,0);enter();showNote()},repick(){hideNote();S.picked=false;setBig(false);all();scrollTo(0,0);enter()},
+ fn(v){S.touched=true;S.view='app';if(S.f.includes(v)){S.f=S.f.filter(x=>x!==v);S.tab='home'}else{S.f.push(v);S.tab=base().includes(v)?'home':v}if(!S.f.includes($('#ntf').dataset.v))hideNote();all();$(`.t[data-v=${v}]`)?.focus({preventScroll:true})},
  view(v){if(v!=='app')S.from=v;else S.tab='home';S.view=v;phone()},open(v){S.from=v;S.view='app';S.tab='home';phone(0,1)},tab(v){S.tab=v;phone()},
  sel(v){up('sel',+v)},slot(v){up('slot',v)},book(){if(!S.slot)return toast('Выберите время');S.ok=true;phone()},again(){S.ok=false;S.slot=null;phone()},
  cart(v){const[i,d]=pair(v);S.cart[i]=Math.max(0,(S.cart[i]||0)+d);phone(1)},order(){if(!Object.values(S.cart).some(Boolean))return toast('Добавьте товар');S.cart={};phone(1);toast('Так владелец получит заказ')},
@@ -247,13 +253,18 @@ const A={
  reset(){fresh();guardClosing(false);setBig(false);all();scrollTo(0,0)},
 
  poster(){const p=$('#poster');p.innerHTML=`<button class="ghost x" style="color:var(--ink)" data-a="px">Закрыть</button><div class="pw"><div class="prop" style="z-index:-1">${art(S.n)}</div><div class="tx"><h2>${esc(nm())}</h2><p>Своё приложение на айфоне и в Telegram</p><p style="font-size:15px">Это макет. Функции выбираете вы.</p></div><div class="ph"><div class="scr">${home()}</div></div><div class="ph"><div class="scr">${tgv()}</div></div></div>`;p.querySelectorAll('.pw button').forEach(b=>{b.removeAttribute('data-a');b.tabIndex=-1});p.hidden=false;document.body.style.overflow='hidden';p.querySelector('.x').focus()},px(){$('#poster').hidden=true;document.body.style.overflow=''},
- tgsend(){haptic('success');guardClosing(false);setTimeout(()=>go(2),400)},
  tgcopy(){void clip(text(),'Текст скопирован')},
 
 };
-document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;if(PICK.has(a))haptic('select');else if(MAIN.has(a))haptic('tap');A[a]?.(b.dataset.v);if(a==='fn'||a==='gift')guardClosing(Boolean(S.f.length||S.gift));syncScreen()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;if(PICK.has(a))haptic('select');else if(MAIN.has(a))haptic('tap');A[a]?.(b.dataset.v);if(a==='fn'||a==='gift')guardClosing(true);syncScreen()});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.target.matches('input[type=text]'))e.target.blur()});
-document.addEventListener('click',e=>{if(inTg&&e.target.closest('#s-tg')&&typeof window.Telegram?.WebApp?.openTelegramLink==='function'){Telegram.WebApp.openTelegramLink(tgUrl());e.preventDefault()}},true);
+document.addEventListener('click',e=>{const a=e.target.closest('[data-send]');if(!a)return;const how=a.dataset.send;
+ if(how==='gift'&&!S.gift){e.preventDefault();haptic('error');toast('Сначала выберите подарок');return $('.bon').scrollIntoView({block:'center'})}
+ if(how!=='again')S.price=how==='price';
+ a.href=tgUrl();
+ if(inTg&&typeof window.Telegram?.WebApp?.openTelegramLink==='function'){e.preventDefault();Telegram.WebApp.openTelegramLink(a.href)}
+ if(how!=='again'){haptic('success');guardClosing(false);setTimeout(()=>go(2),400)}
+});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')goBack()});
 document.addEventListener('input',e=>{const t=e.target,v=+t.value;if(t.id==='field')S.field=t.value;if(t.id==='rng'){S.calc=v;$('#rv').textContent=v;$('#rs').textContent=rub(v*D().ca[1])}if(t.id==='bar'){S.ba=v;$('#nw').style.clipPath=`inset(0 0 0 ${v}%)`}if(t.id==='pct'){S.pct=v;$('#pv').textContent=v;document.querySelectorAll('[data-rev]').forEach(b=>b.textContent=rub(b.dataset.rev*v/100))}});
 
@@ -278,13 +289,13 @@ async function refreshIfOld() {
  const response=await fetch('./index.html',{cache:'no-store',signal:AbortSignal.timeout(8000)});
  const latest=response.ok&&build(await response.text());
  const current=$('meta[name=build]')?.content;
- if(!latest||latest===current||new URLSearchParams(location.search).get('u')===latest||S.picked&&!client||S.f.length||!$('#fin').hidden)return;
+ if(!latest||latest===current||new URLSearchParams(location.search).get('u')===latest||S.picked&&!client||S.touched||!$('#fin').hidden)return;
  const url=new URL(location.href);
  url.searchParams.set('u',latest);
  location.replace(url);
 }
 refreshIfOld().catch(()=>{});
-function useClient(code){client=decodeClient(code);if(client)Object.assign(S,{name:client.name,n:client.niche,picked:true})}
+function useClient(code){client=decodeClient(code);if(client)Object.assign(S,{name:client.name,n:client.niche,picked:true,f:FIRST[client.niche].flat()})}
 /* Частицы приветствия собираются в плитки сфер, а по личной ссылке в телефон */
 function splashTargets(){
  const bottom=innerHeight,cut=(e,color,low=bottom)=>{const b=e.getBoundingClientRect(),h=Math.min(b.bottom,low)-b.top;return h>0&&b.width?[{x:b.left,y:b.top,w:b.width,h,color}]:[]};
@@ -295,7 +306,7 @@ function splashTargets(){
 function startSplash(){
  const rest=[$('.page'),$('.bar')];
  rest.forEach(e=>e.inert=true);
- void playSplash($('#hi'),splashTargets,()=>{rest.forEach(e=>e.inert=false);enter()});
+ void playSplash($('#hi'),splashTargets,()=>{rest.forEach(e=>e.inert=false);enter();showNote()});
 }
 /* Сначала рисуем страницу, потом подключаем Telegram: клиент не ждёт его скрипт */
 async function initialize() {

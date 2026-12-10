@@ -114,24 +114,6 @@ body { padding-top: var(--sat); }
   .bar { padding-block: 6px calc(6px + var(--sab)); }
 }
 
-/* ---------- Ряды, которые листаются вбок: край тает, стрелка показывает, что есть ещё ---------- */
-.hs { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; --fl: 0px; --fr: 0px; }
-.hs > * { grid-area: 1 / 1; }
-.hs.hp { margin-top: 12px; }
-.hs .pr { margin-top: 0; }
-.hs[data-l] { --fl: 76px; }
-.hs[data-r] { --fr: 76px; }
-.hs:is([data-l], [data-r]) > :first-child {
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fl), #000 calc(100% - var(--fr)), transparent);
-  mask-image: linear-gradient(to right, transparent, #000 var(--fl), #000 calc(100% - var(--fr)), transparent);
-}
-.ar {
-  z-index: 1; display: grid; place-items: center; width: 44px; height: 44px; padding: 0 0 4px; border: 0; border-radius: 50%;
-  background: var(--ui); color: #fff; font-size: 28px; line-height: 1; box-shadow: 0 3px 12px #0004;
-}
-.arl { justify-self: start; margin-left: -6px; }
-.arr { justify-self: end; margin-right: -6px; }
-
 /* ---------- Живой телефон на странице итога ---------- */
 .fw.sumv { max-width: 1120px; }
 .res { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 32px; align-items: start; margin-top: 24px; }
@@ -179,7 +161,34 @@ body { padding-top: var(--sat); }
 
 /* ---------- Короткий путь: выбор, итог с подарком, отправка ---------- */
 .a h1 { overflow-wrap: anywhere; }
-.morb { width: 100%; margin-top: -16px; }
+.a h1::before { font-size: 13px !important; letter-spacing: .01em !important; margin-bottom: 10px !important; }
+/* Плитки: включена, убрана, ещё не добавлена */
+.ts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.ts h2 { margin: 0; font-size: 16px; }
+.t {
+  position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: center; gap: 2px 8px; min-height: 74px; padding: 10px 28px 10px 10px;
+  border: 1px solid var(--line); border-radius: 14px; background: var(--surf); color: var(--ink); text-align: left; transition: opacity .2s, background-color .2s, border-color .2s;
+}
+.t .ti { grid-row: span 2; align-self: center; color: var(--soft); }
+.t b { font-size: 14px; line-height: 1.2; align-self: end; }
+.t small { color: var(--soft); font-size: 12px; line-height: 1.25; }
+.t i { position: absolute; top: 7px; right: 8px; font: 600 14px/1 sans-serif; color: var(--soft); }
+.t.on { background: var(--pick); border-color: color-mix(in srgb, var(--ui) 55%, var(--surf)); }
+.t.on .ti { color: var(--ui-text); }
+.t.off { border-style: dashed; background: transparent; }
+.t.off :is(.ti, b) { opacity: .5; }
+.t.off b { text-decoration: line-through; }
+.t.off small { color: var(--ui-text); font-weight: 600; }
+.t.new i { color: var(--ui-text); font-size: 18px; }
+.morb { width: 100%; margin-top: 10px; }
+.free { margin: 0 0 12px; font-size: 14px; color: var(--soft); }
+.ph { position: relative; }
+#ntf {
+  position: absolute; z-index: 5; top: 46px; left: 8px; right: 8px; margin: 0 8px; border: 0; text-align: left; line-height: 1.35;
+  box-shadow: 0 8px 28px #0005; animation: drop .6s cubic-bezier(.2, 1.2, .4, 1);
+}
+#ntf .ai { width: 36px; height: 36px; font-size: 16px; border-radius: 10px; }
+@keyframes drop { from { opacity: 0; transform: translateY(-70px) scale(.9); } }
 .sum { margin-top: 20px; padding-top: 16px; }
 .sum .row { margin-top: 12px; }
 .bar strong { font-size: 17px; letter-spacing: -.01em; }
@@ -187,8 +196,8 @@ body { padding-top: var(--sat); }
 .sumv { padding-bottom: 24px; text-align: left; }
 .sumv > h2 { text-align: center; }
 .gh { font-size: 19px; margin-bottom: 10px; }
-.bon { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.bon button { display: flex; align-items: center; gap: 10px; padding: 8px; min-height: 80px; }
+.bon { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.bon button { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 6px; text-align: center; }
 .bon button::after { content: none !important; }
 .bon button[aria-pressed=true] { box-shadow: 0 0 0 2px var(--ui); }
 .bon img { flex: none; width: 64px; height: 64px; object-fit: cover; border-radius: 20%; }
@@ -202,6 +211,7 @@ body { padding-top: var(--sat); }
   padding: 10px var(--gut-r) calc(10px + var(--sab)) var(--gut-l); background: var(--back); border-top: 1px solid var(--line);
 }
 .go .main { display: grid; place-items: center; width: min(100%, 460px); min-height: 52px; font-size: 17px; text-decoration: none; }
+.go .ghost { display: grid; place-items: center; width: min(100%, 460px); text-decoration: none; font-size: 15px; }
 .go small { color: var(--soft); font-size: 13px; }
 a.main.lk { display: grid; place-items: center; text-decoration: none; }
 @media (max-width: 900px) {
@@ -210,8 +220,7 @@ a.main.lk { display: grid; place-items: center; text-decoration: none; }
   .ns button { font-size: 13px; }
   .a > #lead { margin: 6px 0 0; }
   .bar .main { min-width: 130px; }
-  .bon button { gap: 8px; min-height: 66px; }
-  .bon img { width: 44px; height: 44px; }
+  .bon img { width: 56px; height: 56px; }
   .bon b { font-size: 13px; letter-spacing: -.01em; }
   .b { padding-top: 20px; }
   .stick { padding-block: 14px; gap: 10px; }
@@ -222,7 +231,18 @@ a.main.lk { display: grid; place-items: center; text-decoration: none; }
     height: 560px; margin-bottom: calc(var(--peek) - 560px); clip-path: inset(-20px -20px calc(560px - var(--peek)) -20px);
   }
   :root:not([data-big]) #big { margin-top: -32px; box-shadow: 0 2px 12px #0003; }
-  .stick { --peek: 250px; }
+  .stick { --peek: 272px; }
+  /* В свёрнутом телефоне на главной видно все функции: нажал на плитку и сразу видишь разницу */
+  :root:not([data-big]) .stick .hero { position: relative; min-height: 60px; background: var(--c); color: #fff; }
+  :root:not([data-big]) .stick .hero :is(h3, p) { position: relative; z-index: 1; padding-inline: 14px 34%; }
+  :root:not([data-big]) .stick .hero h3 { font-size: 18px; }
+  :root:not([data-big]) .stick .hero p { color: #fffd; font-size: 11px; line-height: 1.25; padding-top: 2px; padding-bottom: 8px; }
+  :root:not([data-big]) .stick .hero svg { position: absolute; right: 0; top: 0; width: 36%; height: 100%; margin: 0; }
+  :root:not([data-big]) .stick .tl { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 8px 12px 0; }
+  :root:not([data-big]) .stick .tl button { grid-column: auto; min-height: 54px; min-width: 0; padding: 7px 6px; gap: 4px; font-size: 10.5px; letter-spacing: -.02em; overflow-wrap: anywhere; }
+  :root:not([data-big]) .stick .tl .i { width: 18px; height: 18px; }
+  :root:not([data-big]) .stick .cap { padding: 7px 14px 0; font-size: 11px; }
+  :root:not([data-big]) .stick .tl ~ .cap + .tl { padding-top: 4px; }
   .try { --peek: clamp(200px, calc(var(--app-h) - 530px), 420px); gap: 10px; }
   .sumv.fw { padding-top: calc(14px + var(--sat)); }
   .res { gap: 16px; margin-top: 10px; }
@@ -241,3 +261,16 @@ a.main.lk { display: grid; place-items: center; text-decoration: none; }
   .main:hover { background: color-mix(in srgb, var(--ui) 86%, #000); }
 }
 @media(prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
+/* Узкие и низкие телефоны: слова целиком, первый ряд плиток виден сразу */
+@media (max-width: 899px) {
+  :root:not([data-big]) .stick .tl button { padding-inline: 5px; font-size: 10px; letter-spacing: -.035em; }
+}
+@media (max-width: 379px) {
+  .t { padding: 10px 20px 10px 8px; column-gap: 6px; }
+  .t b { font-size: 13px; letter-spacing: -.01em; }
+  .t i { top: 6px; right: 6px; }
+}
+@media (max-width: 899px) and (max-height: 720px) {
+  .stick { --peek: 205px; }
+}
