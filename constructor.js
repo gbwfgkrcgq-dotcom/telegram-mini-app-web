@@ -1,6 +1,6 @@
 import { connectTelegram, guardClosing, haptic, showScreen } from './telegram.js?v=01ea9ea11a';
 import { decodeClient } from './link.js?v=720b5bbd7d';
-import { playSplash } from './splash.js?v=b4554f1785';
+import { playSplash } from './splash.js?v=6931879ad9';
 
 /* Куда отправлять сборку */
 const recipient = 'myxagent';

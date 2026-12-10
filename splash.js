@@ -1,7 +1,7 @@
 /* Приветствие: фраза держится, пока её читают, потом рассыпается на частицы,
    и из них собираются картинки следующего экрана. Нажатие пропускает ожидание. */
-const READ = 3200;   // 10 слов, считая появление
-const FLY = 1500;    // весь полёт
+const READ = 2300;   // 10 слов, считая появление
+const FLY = 1100;    // весь полёт
 const LIMIT = 14000;  // частиц
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -150,7 +150,7 @@ export async function playSplash(root, getTargets, onLand) {
     console.warn('Анимация пропущена:', error);
   } finally {
     reveal();
-    await wait(350);
+    await wait(200);
     root.remove();
   }
 }
