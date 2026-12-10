@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8">
-<meta name="build" content="98b843ea51">
+<meta name="build" content="3f86c9313c">
 <title>Конструктор приложений</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="format-detection" content="telephone=no"><meta name="apple-mobile-web-app-title" content="Конструктор">
 <meta name="description" content="Соберите приложение для своего бизнеса: выберите функции и сразу посмотрите, как оно будет выглядеть.">
-<meta property="og:title" content="Соберите своё приложение"><meta property="og:description" content="Выберите функции и сразу посмотрите, как приложение будет выглядеть. В конце выберите бонус."><meta property="og:type" content="website">
+<meta property="og:title" content="Соберите своё приложение"><meta property="og:description" content="Выберите функции и сразу посмотрите, как приложение будет выглядеть. В конце выберите подарок."><meta property="og:type" content="website">
 <meta name="theme-color" content="#f8f8fa"><link rel="icon" type="image/png" href="./img/icon-192.png"><link rel="apple-touch-icon" href="./img/apple-touch-icon.png"><link rel="manifest" href="./manifest.webmanifest">
 <style>
 /* VOICE витрина, которую дают клиенту в руки
@@ -96,7 +96,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--c)}
 :root{--ink:#202126;--soft:#666973;--line:#e4e5e9;--ui:#5856d6;--surface:#f7f7f9;color-scheme:light}
 body{font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif;font-size:15px;line-height:1.5;background:#fff;-webkit-font-smoothing:antialiased}
 h1,h2,.disp,.cb strong,.hero h3,.ai{font-family:inherit;letter-spacing:-.035em}h1{font-size:clamp(28px,3vw,42px);font-weight:650}h2{font-size:21px;font-weight:650}h3,h4,b,strong{font-weight:600}button,input,textarea,a{transition:background-color .16s,border-color .16s,box-shadow .16s,color .16s}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--ui);outline-offset:3px}button:active{filter:brightness(.96)}
-.page{grid-template-columns:minmax(0,1fr) minmax(400px,44%)}.a{padding-top:40px}.a>p,.lead{font-size:14px;line-height:1.6}.a label{font-size:13px;font-weight:600;color:var(--soft)}.b{padding-top:32px}.a h1:before{content:'КОНСТРУКТОР  /  НОВЫЙ ПРОЕКТ';display:block;color:#777984;font-size:10px;font-weight:650;letter-spacing:.13em;margin-bottom:16px}
+.page{grid-template-columns:minmax(0,1fr) minmax(400px,44%)}.a{padding-top:40px}.a>p,.lead{font-size:14px;line-height:1.6}.a label{font-size:13px;font-weight:600;color:var(--soft)}.b{padding-top:32px}.a h1:before{content:'QR-KOT – СТУДИЯ РАЗРАБОТКИ';display:block;color:#777984;font-size:10px;font-weight:650;letter-spacing:.13em;margin-bottom:16px}
 input[type=text],.snd textarea{border:1px solid #dcdde3;border-radius:10px;background:#fafafb;font-size:16px;box-shadow:0 1px 2px #20212606}input[type=text]:focus,.snd textarea:focus{border-color:var(--ui);background:#fff;box-shadow:0 0 0 3px #5856d615}input[type=text]{height:48px}
 .ns{gap:8px}.ns button{border:1px solid var(--line);border-radius:11px;font-size:12px;padding:5px 5px 10px;gap:7px;box-shadow:0 1px 2px #20212605}.ns svg{border-radius:7px;background:color-mix(in srgb,var(--c) 72%,white)}.ns [aria-pressed=true]{border-color:var(--ui);box-shadow:0 0 0 1px var(--ui);background:#f6f5ff}.look{gap:9px;margin-top:18px}.look .sw{width:34px;height:34px;border-width:3px}.look .sw[aria-pressed=true]{box-shadow:0 0 0 2px var(--ui)}
 .ghost{border-radius:9px;background:#fff;border:1px solid var(--line);font-size:13px;font-weight:550;min-height:44px}.ghost[aria-pressed=true]{background:#eae9ff;color:#4543aa;border-color:#c4c2f5}.main{background:var(--ui);border-radius:10px;font-weight:600;min-height:48px;box-shadow:0 2px 5px #34338b22}
@@ -110,14 +110,11 @@ input[type=text],.snd textarea{border:1px solid #dcdde3;border-radius:10px;backg
 /* бонусы в том же оформлении */
 .hib0{color:var(--soft);font-size:clamp(17px,1.5vw,21px);margin-top:-12px!important}.bon{gap:8px}.bon button{border:1px solid var(--line);border-radius:14px;padding:12px 44px 12px 12px;grid-template-columns:104px 1fr;gap:16px;font-size:14px;color:var(--soft);position:relative;box-shadow:0 1px 2px #20212605}.bon b{font-size:16px;color:var(--ink)}.bon svg{border-radius:9px;background:color-mix(in srgb,var(--c) 72%,white)}.bon button:after{content:'';position:absolute;right:14px;top:14px;width:18px;height:18px;border:1px solid #c4c5ce;border-radius:50%}.bon [aria-pressed=true]{background:#f7f6ff;color:var(--soft);border-color:var(--ui);box-shadow:0 0 0 1px var(--ui)}.bon [aria-pressed=true]:after{content:'✓';background:var(--ui);border-color:var(--ui);color:#fff;font-size:12px;line-height:18px;text-align:center}.bon button:focus-visible{outline-color:var(--ui);outline-offset:3px}.snd .h0{font-size:21px}.snd li::before{background:var(--ui)}.snd li a,.snd .sm2 a{color:var(--ui)}
 @media(max-width:760px){.bon button{grid-template-columns:76px 1fr;gap:12px}}
-</style><link rel="stylesheet" href="./constructor.css?v=b54acefd9a"></head><body>
-<section id="platform-status" role="status" hidden></section><div id="hi"><div class="hit"><h1>То, что могло казаться нереальным, оживёт в&nbsp;наших руках</h1><p class="hib0">В конце выберите бонус</p><div class="hib"><button data-a="hi" disabled>Верю</button></div></div><div class="wall" id="wall" aria-hidden="true"></div></div>
-<div class="page" inert>
-<section class="a"><h1>Соберите своё приложение</h1><p>Напишите название, выберите сферу и функции. Всё сразу появится в телефоне.</p>
-<label for="name">Как называется ваш бизнес?</label><input id="name" type="text" maxlength="28" autocomplete="organization" enterkeyhint="done">
-<div class="hs"><div class="ns" id="niches" role="group" aria-label="Сфера"></div><button class="ar arl" data-slide="-1" aria-label="Назад по списку" tabindex="-1" hidden>‹</button><button class="ar arr" data-slide="1" aria-label="Показать ещё" tabindex="-1" hidden>›</button></div><div class="look" id="look"></div></section>
-<section class="stage" id="stage" aria-label="Пример приложения"><div class="stick"><div class="prop l" id="pl" aria-hidden="true"></div><div class="prop rt" id="pr" aria-hidden="true"></div><div class="seg" id="views" role="group" aria-label="Где открыть"></div><div class="ph"><div class="scr" id="scr"></div></div></div></section>
+</style><link rel="stylesheet" href="./constructor.css?v=51d093fdf1"></head><body>
+<section id="platform-status" role="status" hidden></section><div class="page">
+<section class="a"><h1 id="ttl">Ваше приложение</h1><p id="lead"></p><div class="hs" id="pick" hidden><div class="ns" id="niches" role="group" aria-label="Сфера"></div><button class="ar arl" data-slide="-1" aria-label="Назад по списку" tabindex="-1" hidden>‹</button><button class="ar arr" data-slide="1" aria-label="Показать ещё" tabindex="-1" hidden>›</button></div></section>
+<section class="stage" id="stage" aria-label="Пример приложения"><div class="stick"><div class="prop l" id="pl" aria-hidden="true"></div><div class="prop rt" id="pr" aria-hidden="true"></div><div class="seg" id="views" role="group" aria-label="Где открыть"></div><div class="ph"><div class="scr" id="scr"></div></div><button class="ghost" id="big" data-a="big" aria-expanded="false">Посмотреть целиком</button></div></section>
 <section class="b"><div id="funcs"></div><div class="sum" id="sum"></div></section></div>
-<div class="bar" inert><div><strong class="disp" id="price"></strong><small id="count"></small></div><button class="main see" data-a="see">Показать</button><button class="main finb" data-a="fin" hidden>Сохранить</button></div>
+<div class="bar"><div><strong class="disp" id="count" role="status"></strong></div><button class="main" data-a="fin" hidden>Готово</button></div>
 <div id="poster" role="dialog" aria-label="Картинка для чата" hidden></div><div id="fin" role="dialog" aria-label="Итог и отправка" hidden></div><div id="toast" role="status" hidden></div>
-<script type="module" src="./constructor.js?v=b326611f7f"></script></body></html>
+<script type="module" src="./constructor.js?v=cf3345e0b9"></script></body></html>

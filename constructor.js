@@ -1,10 +1,10 @@
 import { connectTelegram, guardClosing, haptic, showScreen } from './telegram.js?v=d53efeb4ba';
+import { decodeClient } from './link.js?v=ac533c9049';
 
 /* Куда отправлять сборку */
 const recipient = 'myxagent';
-const INCLUDED=3;
-/* Бонусы на выбор: [название, что получит клиент] */
-const BON={qr:['Табличка с QR-кодом','Готовый макет для печати. Посетитель наводит камеру и попадает на запись, отзывы или в Telegram.'],vid:['Видео с вашим приложением','15 секунд: ваша иконка, ваше название, приложение открывается. Можно выложить в сторис.'],spy:['Проверка тайным клиентом','Напишу вам как обычный покупатель и расскажу, где могут теряться заявки.'],stk:['Стикеры для Telegram','Набор с вашим логотипом и фразами, которые у вас в ходу.']};
+/* Подарки на выбор: [название, что получит клиент] */
+const BON={qr:['Макет таблички с QR-кодом','Готовый файл, останется напечатать. Посетитель наводит камеру и попадает на запись, отзывы или в Telegram.'],vid:['Видео вашего приложения','15 секунд: ваша иконка, ваше название, приложение открывается. Можно выложить в сторис.'],spy:['Проверка тайным клиентом','Напишу вам как обычный покупатель и расскажу, где могут теряться заявки.'],stk:['Стикеры для Telegram','Набор с вашим логотипом и фразами, которые у вас в ходу.']};
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rub=n=>Math.round(n).toLocaleString('ru-RU').replace(/\s/g,' ')+' ₽',fp=p=>p?rub(p):'Бесплатно';
 const range=n=>[...Array(n).keys()];
@@ -124,10 +124,12 @@ const PROB={
  cl:[['',null],['Долго отвечаем',['ai','book','shop','calc','photo']],['Клиенты не возвращаются',['bonus','remind','pass','friend','vip','partner']],['Спрашивают «ну что там?»',['track','remind','ai']],['Хочу больше продаж',['shop','opay','repeat','cert','gallery','review']],['Все 17',['book','shop','calc','photo','track','cert','opay','repeat','ai','bonus','remind','pass','friend','partner','vip','gallery','review']]],
  inn:[['',null],['Сводим таблицы руками',['merge','auto','plan','sync']],['Не вижу, что происходит',['auto','alert','report','freport','crm']],['Где-то теряются деньги',['debt','approve','stock','buy','plan','pay']],['Всё держится на мне',['task','check','kb','docs','approve','alert']],['Путаница с людьми',['shift','time','pay','check','kb']],['Все 19',['auto','merge','report','plan','alert','debt','approve','stock','buy','sync','task','check','freport','docs','crm','shift','time','pay','kb']]]
 },TIN={salon:['pay','auto','shift','stock','check','crm'],beauty:['shift','pay','stock','crm','check','auto'],mat:['merge','stock','debt','sync','buy','auto'],auto:['task','auto','buy','pay','docs','alert'],tour:['check','auto','docs','task','merge','crm'],base:['check','task','auto','freport','buy','shift'],fit:['auto','shift','crm','pay','debt','kb'],food:['check','auto','buy','shift','stock','alert'],flower:['stock','buy','auto','task','pay','alert'],repair:['freport','docs','approve','merge','task','debt']},INNER=PROB.inn.at(-1)[1];
-const COLORS=['#b5282e','#1c45b8','#28604a','#5a2bb0','#26212b'],CN=['Красный','Синий','Зелёный','Фиолетовый','Чёрный'],VIEWS={home:'На айфоне',tg:'В Telegram',app:'Внутри'};
+const VIEWS={home:'На айфоне',tg:'В Telegram',app:'Внутри'};
 let S;
 const demo=()=>({sel:0,slot:null,ok:false,cart:{},calc:null,pic:false,step:1,cert:3000,pts:350,rem:[true,true],left:5,fr:2,vip:true,ba:50,star:0,stock:[12,4,8],done:[true,false,false],old:true,sh:[[1,1,0,0,1],[0,1,1,1,0],[1,0,1,1,1]],pct:40,paid:false,chat:[],when:'09:00',merged:false,al:[0,0,0],ap:['','',''],ch:[1,1,0,0],fp:'',doc:0,db:[0,0,0],les:2,sy:[1,1,0],work:false});
-const fresh=()=>S={name:'',n:'salon',c:null,dark:false,f:[],mode:'cl',prob:0,who:'',tel:'',wish:'',gift:'',page:1,by:'',view:'home',from:'home',tab:'home',...demo()};fresh();
+/* client: название и сфера из личной ссылки */
+let client=null;
+const fresh=()=>S={name:client?.name||'',n:client?.niche||'salon',dark:S?.dark||false,f:[],more:false,mode:'cl',prob:0,gift:'',page:1,view:'app',from:'home',tab:'home',...demo()};fresh();
 const D=()=>NI[S.n],nm=()=>S.name.trim()||D().ex,ord=()=>Object.keys(FN).filter(k=>S.f.includes(k)),letter=()=>{const w=nm().match(/«([^»]+)/)?.[1]||nm();return esc([...w][0].toUpperCase())};
 const st=()=>'<div class="isl"></div><div class="st"><span>9:41</span><i class="bat"></i></div>';
 const qty=(a,i,v,n)=>`<span class="q"><button data-a="${a}" data-v="${i},-1" aria-label="Меньше: ${n}">−</button><b>${v}</b><button data-a="${a}" data-v="${i},1" aria-label="Больше: ${n}">+</button></span>`;
@@ -185,34 +187,28 @@ function arrows(){document.querySelectorAll('.hs').forEach(h=>{const s=h.firstEl
 document.addEventListener('scroll',e=>{if(e.target.parentElement?.matches('.hs'))arrows()},{capture:true,passive:true});
 addEventListener('resize',arrows);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-slide]');if(!b)return;const s=b.parentElement.firstElementChild;haptic('tap');s.scrollBy({left:b.dataset.slide*s.clientWidth*.7,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
-function side(){const d=D(),R=document.documentElement.style;R.setProperty('--c',S.c===null?d.c:COLORS[S.c]);R.setProperty('--p2',d.p);$('#name').placeholder=d.ex;$('#pl').innerHTML=$('#pr').innerHTML=art(S.n);
- const sx=$('#niches').scrollLeft;$('#niches').innerHTML=Object.entries(NI).map(([k,x])=>`<button data-a="niche" data-v="${k}" aria-pressed="${k===S.n}" style="--c:${x.c};--p2:${x.p};--p1:color-mix(in srgb,${x.c} 42%,#fff);--p3:color-mix(in srgb,${x.c} 52%,#140a18)">${art(k)}<span>${x.t}</span></button>`).join('');$('#niches').scrollLeft=sx;
- $('#look').innerHTML=`<button class="sw" data-a="color" data-v="" aria-label="Основной цвет" aria-pressed="${S.c===null}" style="background:${d.c}"></button>${COLORS.map((c,i)=>`<button class="sw" data-a="color" data-v="${i}" aria-label="${CN[i]}" aria-pressed="${S.c===i}" style="background:${c}"></button>`).join('')}<button class="ghost" data-a="dark" aria-pressed="${S.dark}">Тёмное приложение</button>`;
- const P=PROB[S.mode],list=P[S.prob][1]||(S.mode==='cl'?d.top:TIN[S.n]);
- const px=$('.pr')?.scrollLeft||0;$('#funcs').innerHTML=`<h2>Что приложение может решить?</h2><p class="lead" style="margin:0 0 14px">Оно нужно не только клиентам. Команда может вести в нём отчёты, таблицы, деньги и задачи.</p><div class="md" role="group" aria-label="Для кого">${[['cl','Для клиентов','Продажи, запись, бонусы'],['inn','Внутри компании','Отчёты, таблицы, команда']].map(x=>`<button data-a="mode" data-v="${x[0]}" aria-pressed="${S.mode===x[0]}"><b>${x[1]}</b><small>${x[2]}</small></button>`).join('')}</div><div class="hs hp"><div class="pr" role="group" aria-label="Проблема">${P.map((x,i)=>`<button data-a="prob" data-v="${i}" aria-pressed="${S.prob===i}">${x[0]||`Для сферы «${d.t.replace(/\u00ad/g,'')}»`}</button>`).join('')}</div><button class="ar arl" data-slide="-1" aria-label="Назад по списку" tabindex="-1" hidden>‹</button><button class="ar arr" data-slide="1" aria-label="Показать ещё" tabindex="-1" hidden>›</button></div><div class="fs">${list.map(card).join('')}</div>`;$('.pr').scrollLeft=px;arrows();
- const few=S.f.length<INCLUDED;$('#price').textContent=few?`Выбрано ${S.f.length} из ${INCLUDED}`:`Выбрано: ${S.f.length}`;$('#count').textContent=few?'Нажмите на функцию, чтобы добавить':'Можно добавить ещё или нажать «Сохранить»';
- $('#sum').innerHTML=`<h2>Что вы получите</h2><ul><li>Приложение внутри Telegram</li><li>Приложение с иконкой на экране айфона, без App Store. На Android тоже работает</li><li>Панель управления для вас</li>${ord().map(k=>`<li><b>${FN[k][0]}</b>: ${FN[k][3]}</li>`).join('')}<li>Запуск и обучение</li></ul><p>Стоимость и срок посчитаем по вашему составу.</p><p class="small">Товары, имена, цены и цифры в телефоне показаны для примера.</p><div class="row"><button class="main finb" data-a="fin">Сохранить</button><button class="ghost pbtn" data-a="poster">Картинка для чата</button><button class="ghost" data-a="reset">Начать заново</button></div>`;document.querySelectorAll('.finb').forEach(b=>b.hidden=few);$('.see').hidden=!few}
+function side(){const d=D(),R=document.documentElement.style;R.setProperty('--c',d.c);R.setProperty('--p2',d.p);$('#pl').innerHTML=$('#pr').innerHTML=art(S.n);
+ $('#ttl').textContent=client?client.name:'Соберите своё приложение';$('#lead').textContent=client?'Так может выглядеть ваше приложение. Отметьте, что вам пригодится. В конце выберите подарок.':'Выберите сферу и отметьте, что вам пригодится. В конце выберите подарок.';$('#pick').hidden=Boolean(client);
+ if(!client){const sx=$('#niches').scrollLeft;$('#niches').innerHTML=Object.entries(NI).map(([k,x])=>`<button data-a="niche" data-v="${k}" aria-pressed="${k===S.n}" style="--c:${x.c};--p2:${x.p};--p1:color-mix(in srgb,${x.c} 42%,#fff);--p3:color-mix(in srgb,${x.c} 52%,#140a18)">${art(k)}<span>${x.t}</span></button>`).join('');$('#niches').scrollLeft=sx}
+ const P=PROB[S.mode],list=S.more?P[S.prob][1]||(S.mode==='cl'?d.top:TIN[S.n]):[...new Set([...d.top,...S.f])],px=$('.pr')?.scrollLeft||0;
+ $('#funcs').innerHTML=`<h2>Что вам пригодится?</h2>${S.more?`<div class="md" role="group" aria-label="Для кого">${[['cl','Для клиентов','Продажи, запись, бонусы'],['inn','Внутри компании','Отчёты, таблицы, команда']].map(x=>`<button data-a="mode" data-v="${x[0]}" aria-pressed="${S.mode===x[0]}"><b>${x[1]}</b><small>${x[2]}</small></button>`).join('')}</div><div class="hs hp"><div class="pr" role="group" aria-label="Проблема">${P.map((x,i)=>`<button data-a="prob" data-v="${i}" aria-pressed="${S.prob===i}">${x[0]||`Для сферы «${d.t.replace(/­/g,'')}»`}</button>`).join('')}</div><button class="ar arl" data-slide="-1" aria-label="Назад по списку" tabindex="-1" hidden>‹</button><button class="ar arr" data-slide="1" aria-label="Показать ещё" tabindex="-1" hidden>›</button></div>`:''}<div class="fs">${list.map(card).join('')}</div>${S.more?'':'<button class="ghost morb" data-a="more">Показать другие функции</button>'}`;if(S.more)$('.pr').scrollLeft=px;arrows();
+ $('#count').textContent=S.f.length?`Выбрано: ${S.f.length}`:'Отметьте хотя бы одну функцию';$('.bar .main').hidden=!S.f.length;
+ $('#sum').innerHTML=`<p class="small">Товары, цены и цифры в телефоне показаны для примера.</p>${S.more?'<div class="row"><button class="ghost" data-a="poster">Картинка для чата</button><button class="ghost" data-a="reset">Начать заново</button></div>':''}`}
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),mix=(a,b,p)=>'#'+hex(a).map((x,i)=>Math.round(x*p+hex(b)[i]*(1-p)).toString(16).padStart(2,'0')).join('');
 function boom(){if('lite' in document.documentElement.dataset||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const c=document.createElement('canvas'),x=c.getContext('2d'),W=c.width=innerWidth,H=c.height=innerHeight,P=[D().p,'#ffffff',mix(D().c,'#ffffff',.5)],a=range(110).map(i=>({x:W/2,y:H*.4,u:(Math.random()-.5)*19,v:-Math.random()*17-3,r:Math.random()*6,s:6+Math.random()*9,c:P[i%3]}));c.className='boom';$('#fin').append(c);let t=0;(function f(){x.clearRect(0,0,W,H);for(const p of a){p.x+=p.u;p.y+=p.v;p.v+=.5;p.u*=.985;p.r+=.12;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()}if(++t<130)requestAnimationFrame(f);else c.remove()})()}
-const BA={
-qr:()=>g(3,'<path d="M28 88h64l8 8H20z"/>')+g(4,'<rect x="30" y="6" width="60" height="84" rx="7"/>')+g(3,'<path d="M40 30h15v15H40zM65 30h15v15H65zM40 55h15v15H40z"/>')+g(4,'<path d="M44 34h7v7h-7zM69 34h7v7h-7zM44 59h7v7h-7z"/>')+g(3,'<path d="M46 36h3v3h-3zM71 36h3v3h-3zM46 61h3v3h-3zM62 55h6v6h-6zM74 55h6v6h-6zM68 61h6v6h-6zM62 67h6v4h-6zM74 67h6v4h-6zM58 36h4v6h-4zM58 48h6v4h-6zM70 48h8v4h-8z"/><rect x="40" y="15" width="40" height="7" rx="3"/><rect x="46" y="77" width="28" height="5" rx="2"/>'),
-vid:()=>g(3,'<rect x="35" y="4" width="50" height="92" rx="11"/>')+g(2,'<rect x="40" y="10" width="40" height="80" rx="6"/>')+g(4,'<circle cx="60" cy="50" r="16"/>')+g(3,'<path d="M55 41l14 9-14 9z"/>')+g(4,'<rect x="46" y="78" width="28" height="4" rx="2"/>'),
-spy:()=>g(4,'<path d="M20 14h62a8 8 0 0 1 8 8v30a8 8 0 0 1-8 8H42L26 74V60h-6a8 8 0 0 1-8-8V22a8 8 0 0 1 8-8z"/>')+g(1,'<rect x="24" y="27" width="44" height="6" rx="3"/><rect x="24" y="40" width="30" height="6" rx="3"/>')+g(3,'<path d="M89 76l6-6 17 17-6 6z"/><circle cx="78" cy="58" r="22"/>')+g(2,'<circle cx="78" cy="58" r="15"/>'),
-stk:()=>g(4,'<path d="M24 10h50a12 12 0 0 1 12 12v32L62 78H24a12 12 0 0 1-12-12V22a12 12 0 0 1 12-12z"/>')+g(1,'<path d="M86 54L62 78V64a10 10 0 0 1 10-10z"/>')+g(3,'<circle cx="36" cy="36" r="4"/><circle cx="60" cy="36" r="4"/><path d="M32 47h32a16 14 0 0 1-32 0z"/>')+g(2,'<path d="M96 56l5 11 12 1-9 8 3 12-11-6-10 6 2-12-9-8 12-1z"/>')};
-function placePhone(){const to=$('#fin').hidden?null:$('#try');(to||$('.stick')).append($('#views'),$('#scr').parentElement)}
-function finView(){$('.stick').append($('#views'),$('#scr').parentElement);const n=`«${esc(bare())}»`,back=(a,t)=>`<div class="ft"><button class="ghost" data-a="${a}">${t}</button></div>`,F=$('#fin');
- if(S.page===1)F.innerHTML=`<div class="fw sumv">${back('fx','Назад к выбору')}<h2>Вот что вы собрали</h2><p>Это ваше приложение. Нажимайте на кнопки в телефоне.</p><div class="res"><section class="try" id="try" aria-label="Ваше приложение"></section><section class="snd"><label for="firm" style="margin:0">Название компании<input id="firm" type="text" maxlength="28" autocomplete="organization" enterkeyhint="done" placeholder="Как вас знают клиенты" value="${esc(S.name)}"></label><h3>Что изменится в работе</h3><div class="chg">${ord().map(k=>`<article><span class="ci">${ic(k)}</span><h4>${FN[k][0]}</h4><div><p class="nw"><small>Сейчас</small>${SUM[k][0]}</p><p class="wl"><small>С приложением</small>${SUM[k][1]}</p></div></article>`).join('')}</div><h3>Что ещё входит</h3><ul class="inc"><li>Иконка приложения на телефоне, без App Store</li><li>То же приложение внутри Telegram</li><li>Панель, где вы сами меняете цены, товары и тексты</li><li>Запуск и обучение: покажем вам и сотрудникам, как пользоваться</li></ul><label for="wish">Что ещё должно уметь приложение?<textarea id="wish" maxlength="300" rows="3" placeholder="Напишите своими словами">${esc(S.wish)}</textarea></label><button class="main tgk" data-a="next">Всё верно, дальше</button></section></div></div>`;
- if(S.page===2)F.innerHTML=`<div class="fw wide">${back('prev','Назад')}<h2>Выберите бонус</h2><p>Бонус добавится в текст сборки.</p><div class="two"><div class="bon" role="group" aria-label="Бонус">${Object.entries(BON).map(([k,x])=>`<button data-a="gift" data-v="${k}" aria-pressed="${S.gift===k}"><svg viewBox="0 0 120 100" aria-hidden="true">${BA[k]()}</svg><span><b>${x[0]}</b>${x[1]}</span></button>`).join('')}</div><section class="snd"><h3 class="h0">Сборка для ${n}</h3><label for="who">Как вас зовут?<input id="who" type="text" maxlength="40" autocomplete="name" enterkeyhint="done" value="${esc(S.who)}"></label><label for="tel">Как с вами связаться?<input id="tel" type="text" enterkeyhint="done" maxlength="60" autocomplete="off" placeholder="Телефон или Telegram" value="${esc(S.tel)}"></label><a class="main tgk" id="s-tg" target="_blank" rel="noopener" data-a="tgsend">Отправить в Telegram</a><button class="tgk sec" data-a="tgcopy">Скопировать текст</button>${inTg?'':'<button class="tgk sec" data-a="file">Скачать .txt</button>'}</section></div></div>`;
- if(S.page===3){
-   const sent=S.by==='tg';
-   F.innerHTML=`<div class="fw">${back('prev','Назад')}<h2>${sent?'Отправьте текст в чате':'Текст сохранён в файл'}</h2><section class="snd"><p>${sent?'Подтвердите отправку в Telegram. Если поле пустое, скопируйте текст и вставьте его в чат.':'Сборку можно отправить в Telegram или скопировать.'}</p><div class="row"><a class="ghost lk" id="s-tg" target="_blank" rel="noopener">Открыть чат</a><button class="ghost" data-a="tgcopy">Скопировать текст</button></div></section></div>`;
- }
-
+/* Телефон один: он переезжает с главной на итог. big: на маленьком экране показан целиком */
+function movePhone(to){to.append($('#views'),$('#scr').parentElement,$('#big'))}
+function setBig(on){document.documentElement.toggleAttribute('data-big',on);$('#big').textContent=on?'Свернуть телефон':'Посмотреть целиком';$('#big').setAttribute('aria-expanded',on)}
+function placePhone(){movePhone(($('#fin').hidden?null:$('#try'))||$('.stick'))}
+const giftNote=()=>S.gift?BON[S.gift][1]:'Нажмите на тот, который нравится.',sendText=()=>S.gift?'Отправить и получить подарок':'Отправить';
+function finView(){movePhone($('.stick'));const back=(a,t)=>`<div class="ft"><button class="ghost" data-a="${a}">${t}</button></div>`,F=$('#fin');
+ if(S.page===1)F.innerHTML=`<div class="fw sumv">${back('fx','Назад к выбору')}<h2>Ваше приложение готово</h2><div class="res"><section class="try" id="try" aria-label="Ваше приложение"></section><div><h3 class="gh">Выберите подарок</h3><div class="bon" role="group" aria-label="Подарок">${Object.entries(BON).map(([k,x])=>`<button data-a="gift" data-v="${k}" aria-pressed="${S.gift===k}"><img src="./img/gift-${k}.${k==='spy'||k==='stk'?'svg':'jpg'}" alt="" width="64" height="64"><b>${x[0]}</b></button>`).join('')}</div><p class="gn" id="gn" role="status">${giftNote()}</p>${client?'':`<label class="opt" for="firm">Название компании, по желанию<input id="firm" type="text" maxlength="40" autocomplete="organization" enterkeyhint="done" value="${esc(S.name)}"></label>`}<details class="det"><summary>Что изменится в работе и что входит</summary><div class="chg">${ord().map(k=>`<article><span class="ci">${ic(k)}</span><h4>${FN[k][0]}</h4><div><p class="nw"><small>Сейчас</small>${SUM[k][0]}</p><p class="wl"><small>С приложением</small>${SUM[k][1]}</p></div></article>`).join('')}</div><ul class="inc"><li>Иконка приложения на телефоне, без App Store</li><li>То же приложение внутри Telegram</li><li>Панель, где вы сами меняете цены, товары и тексты</li><li>Запуск и обучение: покажем вам и сотрудникам, как пользоваться</li></ul></details></div></div></div><div class="go"><a class="main" id="s-tg" target="_blank" rel="noopener" data-a="tgsend">${sendText()}</a><small>В чате останется нажать «Отправить»</small></div>`;
+ if(S.page===2)F.innerHTML=`<div class="fw">${back('prev','Назад')}<h2>Осталось отправить сообщение</h2><section class="snd"><p>Текст уже в чате Telegram, нажмите там «Отправить». Если поле пустое, скопируйте текст и вставьте его в чат.</p><div class="row"><a class="main lk" id="s-tg" target="_blank" rel="noopener">Открыть чат</a><button class="ghost" data-a="tgcopy">Скопировать текст</button>${inTg?'':'<button class="ghost" data-a="file">Скачать .txt</button>'}</div></section></div>`;
  placePhone();links()}
 const all=()=>{side();phone()};
 function toast(t){$('#toast').textContent=t;$('#toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('#toast').hidden=true,2400)}
 const bare=()=>S.name.replace(/[«»]/g,'').replace(/\s+/g,' ').trim(),one=t=>t.replace(/\s+/g,' ').trim();
-const text=(all)=>[`Сборка приложения`,`Компания: ${bare()}`,`Сфера: ${D().t.replace(/­/g,'')}`,one(S.who)&&`Имя: ${one(S.who)}`,one(S.tel)&&`Контакт: ${one(S.tel)}`,`Бонус: ${S.gift?BON[S.gift][0]:'не выбран'}`,one(S.wish)&&`Чего не хватает: ${one(S.wish)}`].filter(Boolean).join('\n')+`\n\nФункции:\n${ord().map(k=>'• '+FN[k][0]).join('\n')}`+(all?`\n\nЧто изменится в работе:\n${ord().map(k=>`${FN[k][0]}\n  Сейчас: ${SUM[k][0]}\n  С приложением: ${SUM[k][1]}`).join('\n')}`:'')+`\n\nПосчитайте, пожалуйста, стоимость и срок.`;
+const text=()=>['Сборка приложения',one(S.name)&&`Компания: ${one(S.name)}`,`Сфера: ${D().t.replace(/­/g,'')}`,`Подарок: ${S.gift?BON[S.gift][0]:'не выбран'}`].filter(Boolean).join('\n')+`\n\nФункции:\n${ord().map(k=>'• '+FN[k][0]).join('\n')}\n\nПосчитайте, пожалуйста, стоимость и срок.`;
 const fname=()=>'Сборка '+(bare().replace(/[\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').trim()||'приложения')+'.txt';
 const tgUrl=()=>`https://t.me/${recipient}?text=${encodeURIComponent(text())}`;
 /* Внутри Telegram: страница сама понимает, что её открыл бот */
@@ -224,18 +220,18 @@ function tgInit(webApp) {
 }
 function goBack(){if(!$('#poster').hidden)A.px();else if(!$('#fin').hidden)S.page>1?A.prev():A.fx();syncScreen()}
 function syncScreen(){showScreen(!$('#fin').hidden||!$('#poster').hidden)}
-const PICK=new Set(['niche','color','dark','fn','mode','prob','gift','view']),MAIN=new Set(['hi','fin','see']);
+const PICK=new Set(['niche','fn','mode','prob','gift','view']),MAIN=new Set(['fin','more','big']);
 function links(){if($('#s-tg'))$('#s-tg').href=tgUrl()}
-function go(n){S.page=n;finView();syncScreen();$('#fin').scrollTop=0;if(n===2)boom()}
+function go(n){S.page=n;finView();syncScreen();$('#fin').scrollTop=0}
 async function clip(t,msg){let ok=true;try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();ok=document.execCommand('copy');a.remove()}toast(ok?msg:'Не удалось скопировать')}
 const pair=v=>v.split(',').map(Number),up=(k,v)=>{S[k]=v;phone(1)};
 const A={
- hi(){const h=$('#hi');$('.page').inert=$('.bar').inert=false;document.body.style.overflow='';scrollTo(0,0);h.classList.add('go');h.inert=true;setTimeout(()=>h.hidden=true,700);if(matchMedia('(min-width:901px)').matches)$('#name').focus({preventScroll:true})},
  paid(){up('paid',!S.paid)},ask(v){S.chat=[...S.chat,+v].slice(-3);phone();const b=$('#scr .bd');b.scrollTop=b.scrollHeight},when(v){up('when',v)},merged(){up('merged',!S.merged)},al(v){S.al[v]=1;phone(1)},alr(){up('al',[0,0,0])},ap(v){const[i,y]=pair(v);S.ap[i]=y?'Одобрено':'Отклонено';phone(1)},ch(v){S.ch[v]=S.ch[v]?0:1;phone(1)},fp(v){up('fp',v)},doc(v){up('doc',+v)},db(v){S.db[v]=1;phone(1)},les(){up('les',S.les<4?S.les+1:0)},sy(v){S.sy[v]=S.sy[v]?0:1;phone(1)},work(){up('work',!S.work)},
- fin(){if(S.f.length<INCLUDED)return toast('Выберите функции. Минимум: '+INCLUDED);$('#fin').hidden=false;document.body.style.overflow='hidden';S.view='app';S.tab='home';phone();go(1)},fx(){$('#fin').hidden=true;placePhone();document.body.style.overflow='';all()},
- next(){if(!bare()){haptic('error');toast('Напишите название компании');return $('#firm').focus()}haptic('tap');go(2)},prev(){go(S.page-1)},gift(v){S.gift=S.gift===v?'':v;document.querySelectorAll('.bon button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.gift));links()},
+ fin(){if(!S.f.length)return toast('Отметьте хотя бы одну функцию');$('#fin').hidden=false;document.body.style.overflow='hidden';setBig(false);S.view='app';S.tab='home';phone();go(1);boom()},fx(){$('#fin').hidden=true;setBig(false);placePhone();document.body.style.overflow='';all()},
+ big(){setBig(!document.documentElement.hasAttribute('data-big'))},more(){S.more=true;side()},
+ prev(){go(S.page-1)},gift(v){S.gift=S.gift===v?'':v;document.querySelectorAll('.bon button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.gift));$('#gn').textContent=giftNote();$('#s-tg').textContent=sendText();links()},
  mode(v){S.mode=v;S.prob=0;side();$('.pr').scrollLeft=0;arrows()},prob(v){S.prob=+v;side()},
- niche(v){Object.assign(S,demo(),{n:v,c:null,tab:'home'});all()},color(v){S.c=v===''?null:+v;all()},dark(){S.dark=!S.dark;S.view='app';all()},
+ niche(v){Object.assign(S,demo(),{n:v,tab:'home'});all()},
  fn(v){if(S.f.includes(v))S.f=S.f.filter(x=>x!==v);else{S.f.push(v);S.tab=v;S.view='app'}all();$(`.f[data-v=${v}]`)?.focus({preventScroll:true})},
  view(v){if(v!=='app')S.from=v;else S.tab='home';S.view=v;phone()},open(v){S.from=v;S.view='app';S.tab='home';phone(0,1)},tab(v){S.tab=v;phone()},
  sel(v){up('sel',+v)},slot(v){up('slot',v)},book(){if(!S.slot)return toast('Выберите время');S.ok=true;phone()},again(){S.ok=false;S.slot=null;phone()},
@@ -243,10 +239,10 @@ const A={
  sent(v){toast(v)},pic(){up('pic',!S.pic)},psend(){if(!S.pic)return toast('Сначала добавьте фото');S.pic=false;phone();toast('Так владелец получит заявку с фото')},step(){up('step',(S.step+1)%D().tr.length)},cert(v){up('cert',+v)},pts(){up('pts',S.pts+150)},
  rem(v){S.rem[v]=!S.rem[v];phone(1)},visit(){const n=+D().ps.match(/\d+/)[0],l=Math.min(S.left,n);up('left',l?l-1:n)},fr(){up('fr',S.fr+1)},vip(v){up('vip',v==='1')},star(v){up('star',+v)},rsend(){if(!S.star)return toast('Поставьте оценку');S.star=0;phone();toast('Так владелец получит отзыв')},
  stock(v){const[i,d]=pair(v);S.stock[i]=Math.max(0,S.stock[i]+d);phone(1)},task(v){S.done[v]=!S.done[v];phone(1)},old(v){up('old',v==='1')},sh(v){const[i,j]=pair(v);S.sh[i][j]=S.sh[i][j]?0:1;phone(1)},
- see(){$('#stage').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},reset(){fresh();guardClosing(false);$('#name').value='';all();scrollTo(0,0)},
+ reset(){fresh();guardClosing(false);setBig(false);all();scrollTo(0,0)},
 
  poster(){const p=$('#poster');p.innerHTML=`<button class="ghost x" style="color:var(--ink)" data-a="px">Закрыть</button><div class="pw"><div class="prop" style="z-index:-1">${art(S.n)}</div><div class="tx"><h2>${esc(nm())}</h2><p>Своё приложение на айфоне и в Telegram</p><p style="font-size:15px">Это макет. Функции выбираете вы.</p></div><div class="ph"><div class="scr">${home()}</div></div><div class="ph"><div class="scr">${tgv()}</div></div></div>`;p.querySelectorAll('.pw button').forEach(b=>{b.removeAttribute('data-a');b.tabIndex=-1});p.hidden=false;document.body.style.overflow='hidden';p.querySelector('.x').focus()},px(){$('#poster').hidden=true;document.body.style.overflow=''},
- tgsend(){if(S.page!==2)return;haptic('success');guardClosing(false);S.by='tg';setTimeout(()=>go(3),400)},
+ tgsend(){haptic('success');guardClosing(false);setTimeout(()=>go(2),400)},
  tgcopy(){void clip(text(),'Текст скопирован')},
  file(){
    const link=document.createElement('a');
@@ -256,8 +252,6 @@ const A={
    link.click();
    setTimeout(()=>URL.revokeObjectURL(url),5000);
    guardClosing(false);
-   S.by='file';
-   go(3);
  }
 
 };
@@ -265,7 +259,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.target.matches('input[type=text]'))e.target.blur()});
 document.addEventListener('click',e=>{if(inTg&&e.target.closest('#s-tg')&&typeof window.Telegram?.WebApp?.openTelegramLink==='function'){Telegram.WebApp.openTelegramLink(tgUrl());e.preventDefault()}},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')goBack()});
-document.addEventListener('input',e=>{const t=e.target,v=+t.value;if(t.id==='name'){S.name=t.value;phone(1)}if(t.id==='firm'){S.name=t.value;$('#name').value=t.value;phone(1)}if(t.id==='wish')S.wish=t.value;if(t.id==='who'){S.who=t.value;links()}if(t.id==='tel'){S.tel=t.value;links()}if(t.id==='rng'){S.calc=v;$('#rv').textContent=v;$('#rs').textContent=rub(v*D().ca[1])}if(t.id==='bar'){S.ba=v;$('#nw').style.clipPath=`inset(0 0 0 ${v}%)`}if(t.id==='pct'){S.pct=v;$('#pv').textContent=v;document.querySelectorAll('[data-rev]').forEach(b=>b.textContent=rub(b.dataset.rev*v/100))}});
+document.addEventListener('input',e=>{const t=e.target,v=+t.value;if(t.id==='firm'){S.name=t.value;phone(1);links()}if(t.id==='rng'){S.calc=v;$('#rv').textContent=v;$('#rs').textContent=rub(v*D().ca[1])}if(t.id==='bar'){S.ba=v;$('#nw').style.clipPath=`inset(0 0 0 ${v}%)`}if(t.id==='pct'){S.pct=v;$('#pv').textContent=v;document.querySelectorAll('[data-rev]').forEach(b=>b.textContent=rub(b.dataset.rev*v/100))}});
 
 async function loadTelegram() {
  const existing=window.Telegram?.WebApp;
@@ -282,30 +276,37 @@ async function loadTelegram() {
  });
  return window.Telegram?.WebApp||null;
 }
-/* Telegram хранит старую страницу. Сверяем номер версии с сайтом и, пока человек на первом экране, открываем свежую */
+/* Telegram хранит старую страницу. Сверяем номер версии с сайтом и, пока человек ничего не выбрал, открываем свежую */
 async function refreshIfOld() {
  const build=html=>html.match(/<meta name="build" content="([^"]+)"/)?.[1];
  const response=await fetch('./index.html',{cache:'no-store',signal:AbortSignal.timeout(8000)});
  const latest=response.ok&&build(await response.text());
  const current=$('meta[name=build]')?.content;
- if(!latest||latest===current||new URLSearchParams(location.search).get('u')===latest||$('#hi').classList.contains('go'))return;
+ if(!latest||latest===current||new URLSearchParams(location.search).get('u')===latest||S.f.length||!$('#fin').hidden)return;
  const url=new URL(location.href);
  url.searchParams.set('u',latest);
  location.replace(url);
 }
 refreshIfOld().catch(()=>{});
+function useClient(code){client=decodeClient(code);if(client)Object.assign(S,{name:client.name,n:client.niche})}
+/* Сначала рисуем страницу, потом подключаем Telegram: клиент не ждёт его скрипт */
 async function initialize() {
- const webApp=await loadTelegram();
- tgInit(webApp);
- if(inTg)S.dark=webApp.colorScheme==='dark';
- $('#wall').innerHTML=Object.entries(NI).map(([k,x])=>`<div style="--c:${x.c};--p2:${x.p};--p1:color-mix(in srgb,${x.c} 42%,#fff);--p3:color-mix(in srgb,${x.c} 52%,#140a18)">${art(k)}</div>`).join('');
- document.body.style.overflow='hidden';
+ const query=new URLSearchParams(location.search);
+ useClient(query.get('c')||query.get('tgWebAppStartParam'));
+ placePhone();
  all();
- $('#hi button').disabled=false;
+ const webApp=await loadTelegram();
+ if(!webApp)return;
+ tgInit(webApp);
+ syncScreen();
+ S.dark=webApp.colorScheme==='dark';
+ if(!client&&!S.f.length)useClient(webApp.initDataUnsafe?.start_param);
+ all();
+ if(!$('#fin').hidden)finView();
 }
 initialize().catch(error=>{
  const status=$('#platform-status');
- $('#hi').hidden=true;
+ $('.page').hidden=$('.bar').hidden=true;
  status.textContent=error.message;
  status.hidden=false;
 });

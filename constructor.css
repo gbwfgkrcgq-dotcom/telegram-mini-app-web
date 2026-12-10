@@ -78,8 +78,6 @@ body { padding-top: var(--sat); }
 .f { grid-template-columns: 36px minmax(0, 1fr) 18px; padding: 12px; }
 .f::after { position: static; align-self: start; width: 18px; height: 18px; border-radius: 5px; line-height: 16px; border-color: color-mix(in srgb, var(--ink) 34%, var(--surf)); }
 .f[aria-pressed=true]::after { font-size: 12px; line-height: 16px; }
-.bon button { grid-template-columns: clamp(72px, 22%, 104px) minmax(0, 1fr) 20px; padding: 12px; }
-.bon button::after { position: static; align-self: start; width: 20px; height: 20px; }
 .bon b, .f b, .md b, .chg h4 { overflow-wrap: anywhere; }
 .tgk { text-align: center; }
 
@@ -154,6 +152,56 @@ body { padding-top: var(--sat); }
 @media (max-width: 900px) {
   .res { grid-template-columns: minmax(0, 1fr); gap: 24px; margin-top: 16px; }
   .try { order: 0; position: static; }
+}
+
+/* ---------- Короткий путь: выбор, итог с подарком, отправка ---------- */
+.a h1 { overflow-wrap: anywhere; }
+.morb { width: 100%; margin-top: -16px; }
+.sum { margin-top: 20px; padding-top: 16px; }
+.sum .row { margin-top: 12px; }
+.bar strong { font-size: 17px; letter-spacing: -.01em; }
+#big { display: none; }
+.sumv { padding-bottom: 24px; text-align: left; }
+.sumv > h2 { text-align: center; }
+.gh { font-size: 19px; margin-bottom: 10px; }
+.bon { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.bon button { display: flex; align-items: center; gap: 10px; padding: 8px; min-height: 80px; }
+.bon button::after { content: none !important; }
+.bon button[aria-pressed=true] { box-shadow: 0 0 0 2px var(--ui); }
+.bon img { flex: none; width: 64px; height: 64px; object-fit: cover; border-radius: 20%; }
+.bon b { margin: 0; font-size: 14px; line-height: 1.25; }
+.gn { margin-top: 10px; min-height: 3em; color: var(--soft); font-size: 14px; }
+.opt { display: block; margin-top: 12px; font-size: 14px; color: var(--soft); }
+.det { margin-top: 8px; border-top: 1px solid var(--line); }
+.det summary { padding: 14px 0; cursor: pointer; font-weight: 600; }
+.go {
+  position: sticky; bottom: 0; z-index: 2; display: grid; gap: 6px; justify-items: center; text-align: center;
+  padding: 10px var(--gut-r) calc(10px + var(--sab)) var(--gut-l); background: var(--back); border-top: 1px solid var(--line);
+}
+.go .main { display: grid; place-items: center; width: min(100%, 460px); min-height: 52px; font-size: 17px; text-decoration: none; }
+.go small { color: var(--soft); font-size: 13px; }
+a.main.lk { display: grid; place-items: center; text-decoration: none; }
+@media (max-width: 900px) {
+  .a { padding-top: 18px; padding-bottom: 14px; }
+  .a > #lead { margin: 6px 0 0; }
+  #pick { margin-top: 12px; }
+  .bar .main { min-width: 130px; }
+  .bon button { gap: 8px; min-height: 66px; }
+  .bon img { width: 44px; height: 44px; }
+  .bon b { font-size: 13px; letter-spacing: -.01em; }
+  .b { padding-top: 20px; }
+  .stick { padding-block: 14px; gap: 10px; }
+  #big { display: block; position: relative; z-index: 2; }
+  /* Верх телефона видно сразу, остальное по кнопке */
+  :root:not([data-big]) .seg { display: none; }
+  :root:not([data-big]) :is(.stick, .try) .ph {
+    height: 560px; margin-bottom: calc(var(--peek) - 560px); clip-path: inset(-20px -20px calc(560px - var(--peek)) -20px);
+  }
+  :root:not([data-big]) #big { margin-top: -32px; box-shadow: 0 2px 12px #0003; }
+  .stick { --peek: 250px; }
+  .try { --peek: clamp(200px, calc(var(--app-h) - 530px), 420px); gap: 10px; }
+  .sumv.fw { padding-top: calc(14px + var(--sat)); }
+  .res { gap: 16px; margin-top: 10px; }
 }
 
 /* ---------- Telegram, айфон и Android ---------- */

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>Личные ссылки</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="./img/icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f4f7,#19191e);--card:light-dark(#fff,#272831);--ink:light-dark(#202126,#eaeaf0);--soft:light-dark(#666973,#b6b6c1);--line:light-dark(#dcdde3,#3a3b46);--ui:#5856d6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+main{max-width:520px;margin:auto;padding:28px 16px}h1{font-size:28px;line-height:1.15;margin:0 0 20px}label{display:block;font-weight:600;margin-bottom:16px}
+input,select{display:block;width:100%;height:50px;margin-top:6px;padding:0 14px;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:12px}h2{font-size:17px;margin:0}p{margin:2px 0 10px;color:var(--soft);font-size:14px}
+a{display:block;color:inherit;font-size:13px;overflow-wrap:anywhere;margin-top:10px}button{width:100%;min-height:48px;border:0;border-radius:10px;background:var(--ui);color:#fff;font:600 16px/1.2 inherit;font-family:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--ui);outline-offset:2px}[hidden]{display:none}
+</style></head><body><main>
+<h1>Личная ссылка для клиента</h1>
+<label>Название компании<input id="name" autocomplete="off" enterkeyhint="done" placeholder="Салон «Аврора»"></label>
+<label>Сфера<select id="niche"></select></label>
+<div id="out" hidden>
+<section><h2>Для Telegram</h2><p>Откроется сразу внутри Telegram.</p><button data-copy="tg">Скопировать ссылку</button><a id="tg" target="_blank" rel="noopener"></a></section>
+<section><h2>Для WhatsApp, MAX и SMS</h2><p>Откроется в браузере. Ответ клиент всё равно отправит в Telegram.</p><button data-copy="web">Скопировать ссылку</button><a id="web" target="_blank" rel="noopener"></a></section>
+</div></main>
+<script type="module">
+import { BOT, NAME_MAX, NICHES, encodeClient } from './link.js?v=ac533c9049';
+const $ = id => document.getElementById(id);
+$('name').maxLength = NAME_MAX;
+for (const [key, title] of Object.entries(NICHES)) $('niche').add(new Option(title, key));
+function show() {
+  const name = $('name').value.trim();
+  $('out').hidden = !name;
+  if (!name) return;
+  const code = encodeClient($('niche').value, name);
+  const site = new URL('./', location.href);
+  site.search = site.hash = '';
+  site.searchParams.set('c', code);
+  for (const [id, url] of [['tg', `https://t.me/${BOT}?startapp=${code}`], ['web', site.href]]) $(id).href = $(id).textContent = url;
+  document.querySelectorAll('[data-copy]').forEach(b => b.textContent = 'Скопировать ссылку');
+}
+$('name').addEventListener('input', show);
+$('niche').addEventListener('change', show);
+document.addEventListener('click', async e => {
+  const button = e.target.closest('[data-copy]');
+  if (!button) return;
+  try { await navigator.clipboard.writeText($(button.dataset.copy).href); button.textContent = 'Скопировано'; }
+  catch { button.textContent = 'Не вышло. Скопируйте ссылку ниже вручную'; }
+});
+show();
+</script></body></html>
