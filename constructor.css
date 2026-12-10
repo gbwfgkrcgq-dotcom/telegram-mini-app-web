@@ -162,9 +162,21 @@ body { padding-top: var(--sat); }
 /* ---------- Короткий путь: выбор, итог с подарком, отправка ---------- */
 .a h1 { overflow-wrap: anywhere; }
 .a h1::before { font-size: 13px !important; letter-spacing: .01em !important; margin-bottom: 10px !important; }
-/* Плитки: включена, убрана, ещё не добавлена */
+/* Шесть категорий всегда на виду, под ними плитки открытой */
+.cats { position: sticky; top: 0; z-index: 3; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-inline: -4px; padding: calc(4px + var(--sat)) 4px 8px; background: var(--page); }
+.cats button {
+  position: relative; display: flex; align-items: center; gap: 7px; min-height: 76px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 14px;
+  background: var(--surf); color: var(--ink); font-size: 13px; font-weight: 600; line-height: 1.15; text-align: left;
+  transition: min-height .45s cubic-bezier(.2, 1, .3, 1), background-color .2s, border-color .2s, color .2s;
+}
+.cats.open button { min-height: 48px; }
+.cats .i { flex: none; width: 20px; height: 20px; color: var(--ui-text); }
+.cats span { min-width: 0; }
+.cats button[aria-pressed=true] { background: var(--ui); border-color: var(--ui); color: #fff; }
+.cats button[aria-pressed=true] .i { color: #fff; }
+.cats em { position: absolute; top: -5px; right: -4px; min-width: 20px; height: 20px; padding: 0 5px; border: 2px solid var(--page); border-radius: 10px; background: var(--ui); color: #fff; font: 700 11px/16px sans-serif; text-align: center; }
+#cat h2 { margin: 8px 0 10px; font-size: 17px; }
 .ts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.ts h2 { margin: 0; font-size: 16px; }
 .t {
   position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: center; gap: 2px 8px; min-height: 74px; padding: 10px 28px 10px 10px;
   border: 1px solid var(--line); border-radius: 14px; background: var(--surf); color: var(--ink); text-align: left; transition: opacity .2s, background-color .2s, border-color .2s;
@@ -175,12 +187,7 @@ body { padding-top: var(--sat); }
 .t i { position: absolute; top: 7px; right: 8px; font: 600 14px/1 sans-serif; color: var(--soft); }
 .t.on { background: var(--pick); border-color: color-mix(in srgb, var(--ui) 55%, var(--surf)); }
 .t.on .ti { color: var(--ui-text); }
-.t.off { border-style: dashed; background: transparent; }
-.t.off :is(.ti, b) { opacity: .5; }
-.t.off b { text-decoration: line-through; }
-.t.off small { color: var(--ui-text); font-weight: 600; }
-.t.new i { color: var(--ui-text); font-size: 18px; }
-.morb { width: 100%; margin-top: 10px; }
+.t.on i { color: var(--ui-text); }
 .free { margin: 0 0 12px; font-size: 14px; color: var(--soft); }
 .ph { position: relative; }
 #ntf {
@@ -191,7 +198,7 @@ body { padding-top: var(--sat); }
 @keyframes drop { from { opacity: 0; transform: translateY(-70px) scale(.9); } }
 .sum { margin-top: 20px; padding-top: 16px; }
 .sum .row { margin-top: 12px; }
-.bar strong { font-size: 17px; letter-spacing: -.01em; }
+.bar .main { width: 100%; min-height: 50px; font-size: 17px; }
 #big { display: none; }
 .sumv { padding-bottom: 24px; text-align: left; }
 .sumv > h2 { text-align: center; }
@@ -219,7 +226,6 @@ a.main.lk { display: grid; place-items: center; text-decoration: none; }
   .ns { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 14px; padding-bottom: 8px; }
   .ns button { font-size: 13px; }
   .a > #lead { margin: 6px 0 0; }
-  .bar .main { min-width: 130px; }
   .bon img { width: 56px; height: 56px; }
   .bon b { font-size: 13px; letter-spacing: -.01em; }
   .b { padding-top: 20px; }
@@ -231,12 +237,12 @@ a.main.lk { display: grid; place-items: center; text-decoration: none; }
     height: 560px; margin-bottom: calc(var(--peek) - 560px); clip-path: inset(-20px -20px calc(560px - var(--peek)) -20px);
   }
   :root:not([data-big]) #big { margin-top: -32px; box-shadow: 0 2px 12px #0003; }
-  .stick { --peek: 272px; }
+  .stick { --peek: 236px; }
   /* В свёрнутом телефоне на главной видно все функции: нажал на плитку и сразу видишь разницу */
-  :root:not([data-big]) .stick .hero { position: relative; min-height: 60px; background: var(--c); color: #fff; }
+  :root:not([data-big]) .stick .hero { position: relative; min-height: 44px; background: var(--c); color: #fff; }
   :root:not([data-big]) .stick .hero :is(h3, p) { position: relative; z-index: 1; padding-inline: 14px 34%; }
   :root:not([data-big]) .stick .hero h3 { font-size: 18px; }
-  :root:not([data-big]) .stick .hero p { color: #fffd; font-size: 11px; line-height: 1.25; padding-top: 2px; padding-bottom: 8px; }
+  :root:not([data-big]) .stick .hero p { display: none; }
   :root:not([data-big]) .stick .hero svg { position: absolute; right: 0; top: 0; width: 36%; height: 100%; margin: 0; }
   :root:not([data-big]) .stick .tl { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 8px 12px 0; }
   :root:not([data-big]) .stick .tl button { grid-column: auto; min-height: 54px; min-width: 0; padding: 7px 6px; gap: 4px; font-size: 10.5px; letter-spacing: -.02em; overflow-wrap: anywhere; }
@@ -279,3 +285,17 @@ a.main.lk { display: grid; place-items: center; text-decoration: none; }
 .last { display: grid; gap: 14px; text-align: center; }
 .last p { margin: 0; font-size: 17px; }
 .last .txt { min-height: 44px; border: 0; background: none; color: var(--soft); font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Категории и первые плитки должны быть видны без прокрутки */
+@media (max-width: 899px) {
+  :root:not([data-pick]) .a { padding-top: 14px; padding-bottom: 10px; }
+  :root:not([data-pick]) .page .b { padding-top: 10px; }
+  .page .stage { margin-top: 4px; }
+  .cats { gap: 7px; }
+  .cats button { gap: 5px; padding-inline: 6px 4px; font-size: 12px; letter-spacing: -.02em; }
+  .cats .i { width: 18px; height: 18px; }
+  #cat h2 { margin: 4px 0 8px; }
+}
+@media (max-width: 899px) and (max-height: 720px) {
+  .stick { padding-top: 10px; --peek: 200px; }
+}

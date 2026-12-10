@@ -123,12 +123,14 @@ buy:['О том, что товар кончился, вы узнаёте, ког
 sync:['Один и тот же заказ вводят дважды: у себя и в 1С или кассу.','Заказ из приложения сам попадает в 1С или кассу.'],
 time:['Сколько часов отработал сотрудник, вы знаете с его слов.','Сотрудник нажимает кнопку в начале и в конце смены, часы считаются сами.']
 };
-const OUTER=['book','shop','calc','photo','track','cert','opay','repeat','ai','bonus','remind','pass','friend','partner','vip','gallery','review'],INNER=['auto','merge','report','plan','alert','debt','approve','stock','buy','sync','task','check','freport','docs','crm','shift','time','pay','kb'];
+const INNER=['auto','merge','report','plan','alert','debt','approve','stock','buy','sync','task','check','freport','docs','crm','shift','time','pay','kb'];
 /* Первые плитки сферы: [для клиентов, для владельца]. Они сразу включены */
 const FIRST={salon:[['book','remind','bonus'],['pay','auto','shift']],beauty:[['book','remind','photo'],['shift','pay','stock']],mat:[['shop','calc','track'],['stock','debt','merge']],auto:[['book','track','remind'],['task','auto','buy']],tour:[['book','calc','remind'],['check','auto','docs']],base:[['book','shop','remind'],['check','task','auto']],fit:[['book','pass','remind'],['auto','shift','crm']],food:[['shop','track','bonus'],['check','auto','buy']],flower:[['shop','photo','remind'],['stock','buy','auto']],repair:[['calc','photo','track'],['freport','docs','approve']],other:[['book','shop','bonus'],['auto','task','crm']]};
-/* Что показать следом во второй колонке. В первой следом идут функции из top */
-const TIN={salon:['pay','auto','shift','stock','check','crm'],beauty:['shift','pay','stock','crm','check','auto'],mat:['merge','stock','debt','sync','buy','auto'],auto:['task','auto','buy','pay','docs','alert'],tour:['check','auto','docs','task','merge','crm'],base:['check','task','auto','freport','buy','shift'],fit:['auto','shift','crm','pay','debt','kb'],food:['check','auto','buy','shift','stock','alert'],flower:['stock','buy','auto','task','pay','alert'],repair:['freport','docs','approve','merge','task','debt'],other:['auto','task','crm','docs','merge','debt']};
-const base=()=>FIRST[S.n].flat(),columns=()=>[[...FIRST[S.n][0],...D().top,...OUTER].filter(k=>OUTER.includes(k)),[...FIRST[S.n][1],...D().top,...TIN[S.n],...INNER].filter(k=>INNER.includes(k))].map(a=>[...new Set(a)]);
+const base=()=>FIRST[S.n].flat();
+/* 36 функций: шесть категорий по шесть. [значок, коротко, заголовок, функции] */
+const CATS=[['book','Заказы','Заказы и запись',['book','shop','calc','photo','opay','track']],['bonus','Возврат клиентов','Чтобы клиенты возвращались',['remind','bonus','pass','cert','friend','repeat']],['ai','Общение','Общение и доверие',['ai','gallery','review','crm','vip','partner']],['pay','Деньги','Деньги и цифры',['auto','debt','report','approve','plan','alert']],['stock','Склад','Склад и порядок',['stock','buy','docs','check','merge','sync']],['crm','Сотруд­ники','Сотрудники',['pay','shift','task','time','freport','kb']]];
+/* Эта категория раскрывается сама. У сотрудников первой всегда стоит зарплата, в остальных вперёд идут функции готового набора */
+const startCat=()=>S.n==='mat'?4:0,inCat=i=>i===5?CATS[i][3]:[...CATS[i][3]].sort((a,b)=>base().includes(b)-base().includes(a));
 /* Плитка обещает результат, а не называет функцию */
 const WIN={book:'Сами записываются',shop:'Заказывают без переписки',calc:'Сами узнают цену',photo:'Присылают фото вместо объяснений',track:'Видят, что с заказом',cert:'Дарят ваши услуги друзьям',opay:'Сразу оплачивают',repeat:'Повторяют заказ в одно нажатие',ai:'Получают ответ сразу',bonus:'Копят баллы и приходят снова',remind:'Не забывают о вас',pass:'Видят, сколько визитов осталось',friend:'Приводят друзей',partner:'Получают скидки у партнёров',vip:'Видят свою личную цену',gallery:'Видят работы до и после',review:'Говорят вам, что не так',
 auto:'Утром отчёт в телефоне',merge:'Таблицы сводятся сами',report:'Главные цифры за минуту',plan:'Видно, кто отстаёт от плана',alert:'О проблеме узнаёте сразу',debt:'Видно, кто вам должен',approve:'Траты одобряете с телефона',stock:'Остатки видны с телефона',buy:'Список закупки собирается сам',sync:'Данные не вводят дважды',task:'Видно, кто что сделал',check:'На смене ничего не забыли',freport:'Видите работу, не выезжая',docs:'Договор готов за минуту',crm:'Видно, кто давно не приходил',shift:'Видно, кто завтра на смене',time:'Видно, кто сколько отработал',pay:'Зарплата считается сама',kb:'Новички учатся сами'};
@@ -139,7 +141,7 @@ let S;
 const demo=()=>({sel:0,slot:null,ok:false,cart:{},calc:null,pic:false,step:1,cert:3000,pts:350,rem:[true,true],left:5,fr:2,vip:true,ba:50,star:0,stock:[12,4,8],done:[true,false,false],old:true,sh:[[1,1,0,0,1],[0,1,1,1,0],[1,0,1,1,1]],pct:40,paid:false,chat:[],when:'09:00',merged:false,al:[0,0,0],ap:['','',''],ch:[1,1,0,0],fp:'',doc:0,db:[0,0,0],les:2,sy:[1,1,0],work:false});
 /* client: сфера и, если указано, название из личной ссылки. picked: сфера уже известна */
 let client=null;
-const fresh=()=>S={name:client?.name||'',n:client?.niche||'other',picked:Boolean(client),field:'',dark:S?.dark||false,f:client?FIRST[client.niche].flat():[],rows:3,touched:false,price:false,gift:'',page:1,view:'app',from:'home',tab:'home',...demo()};fresh();
+const fresh=()=>S={name:client?.name||'',n:client?.niche||'other',picked:Boolean(client),field:'',dark:S?.dark||false,f:client?FIRST[client.niche].flat():[],cat:-1,touched:false,price:false,gift:'',page:1,view:'app',from:'home',tab:'home',...demo()};fresh();
 const D=()=>NI[S.n],nm=()=>S.name.trim()||D().ex,ord=()=>Object.keys(FN).filter(k=>S.f.includes(k)),letter=()=>{const w=nm().match(/«([^»]+)/)?.[1]||nm();return esc([...w][0].toUpperCase())};
 const st=()=>'<div class="isl"></div><div class="st"><span>9:41</span><i class="bat"></i></div>';
 const qty=(a,i,v,n)=>`<span class="q"><button data-a="${a}" data-v="${i},-1" aria-label="Меньше: ${n}">−</button><b>${v}</b><button data-a="${a}" data-v="${i},1" aria-label="Больше: ${n}">+</button></span>`;
@@ -191,15 +193,22 @@ const tiles=a=>`<div class="tl">${a.map(k=>`<button data-a="tab" data-v="${k}">$
 function appv(){const d=D();if(S.tab!=='home'&&!S.f.includes(S.tab))S.tab='home';const o=ord(),cl=o.filter(k=>!INNER.includes(k)),inn=o.filter(k=>INNER.includes(k)),h=S.tab==='home',tb=['home',...[...cl,...inn].slice(0,3)],tgb=S.from==='tg'?'<div class="tgb"><span>Закрыть</span><span>Telegram</span></div>':'';
  return `<div class="hd">${st()}${tgb}${h?'':`<div class="t"><button data-a="tab" data-v="home" aria-label="На главную">${ic('back')}</button><div><h3>${FN[S.tab][0]}</h3><small>${['auto','report','plan','alert','approve','debt','pay'].includes(S.tab)?'Видит владелец':INNER.includes(S.tab)?'Видят владелец и сотрудники':esc(nm())}</small></div></div>`}</div><div class="bd ${h?'m':''}">${h?`<div class="hero"><h3>${esc(nm())}</h3><p>${d.tag}</p>${art(S.n).replace('<svg ','<svg preserveAspectRatio="xMidYMid slice" ')}</div>${cl.length?tiles(cl):''}${inn.length?`<p class="cap">Для владельца и сотрудников</p>${tiles(inn)}`:''}${o.length?'':'<p class="cap">Выберите функции, и они появятся здесь.</p>'}`:X[S.tab](d)}</div><div class="tabs">${tb.map(k=>`<button data-a="tab" data-v="${k}" class="${k===S.tab?'on':''}">${ic(k)}${k==='home'?'Главная':FN[k][2]}</button>`).join('')}</div>`}
 function phone(keep,anim){const y=keep?$('#scr .bd')?.scrollTop||0:0,e=$('#scr');e.className='scr'+(S.dark&&S.view==='app'?' dark':'')+(anim?' open':'');e.innerHTML={home,tg:tgv,app:appv}[S.view]();if(keep&&$('#scr .bd'))$('#scr .bd').scrollTop=y;$('#views').innerHTML=Object.entries(VIEWS).map(([k,t])=>`<button data-a="view" data-v="${k}" aria-pressed="${k===S.view}">${t}</button>`).join('')}
-const tile=k=>{if(!k)return'<span></span>';const on=S.f.includes(k),was=base().includes(k);return`<button class="t ${on?'on':was?'off':'new'}" data-a="fn" data-v="${k}" aria-pressed="${on}"><span class="ti">${ic(k)}</span><b>${WIN[k]}</b><small>${on||!was?FN[k][0]:'Вернуть'}</small><i aria-hidden="true">${on?'✕':was?'↺':'＋'}</i></button>`};
+const tile=k=>{const on=S.f.includes(k);return`<button class="t${on?' on':''}" data-a="fn" data-v="${k}" aria-pressed="${on}"><span class="ti">${ic(k)}</span><b>${WIN[k]}</b><small>${FN[k][0]}</small><i aria-hidden="true">${on?'✓':'＋'}</i></button>`};
+const catBody=()=>S.cat<0?'':`<h2>${CATS[S.cat][2]}</h2><div class="ts">${inCat(S.cat).map(tile).join('')}</div>`;
+const calm=()=>'lite' in document.documentElement.dataset||matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* Плитки вылетают из нажатой категории. Сами категории остаются на месте, возвращаться к ним не нужно */
+function openCat(i){S.cat=i;const box=$('#cats');box.classList.add('open');[...box.children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));$('#cat').innerHTML=catBody();
+ if(calm())return;
+ const c=box.children[i].getBoundingClientRect();
+ document.querySelectorAll('#cat .t').forEach((t,j)=>{const r=t.getBoundingClientRect();t.animate([{transform:`translate(${c.left+c.width/2-r.left-r.width/2}px,${c.top+c.height/2-r.top-r.height/2}px) scale(.2)`,opacity:0},{opacity:1,offset:.45},{transform:'none',opacity:1}],{duration:520,delay:j*40,easing:'cubic-bezier(.2,1.1,.3,1)',fill:'backwards'})})}
+function openFirst(){clearTimeout(openFirst.t);openFirst.t=setTimeout(()=>{if(S.picked&&S.cat<0)openCat(startCat())},900)}
 function side(){const d=D(),R=document.documentElement.style;R.setProperty('--c',d.c);R.setProperty('--p2',d.p);$('#pl').innerHTML=$('#pr').innerHTML=art(S.n);
- document.documentElement.toggleAttribute('data-pick',!S.picked);$('#ttl').textContent=S.picked?client?.name||'Ваше приложение':'Чем вы занимаетесь?';$('#lead').textContent=S.picked?'Мы собрали основу. Уберите лишнее, в конце выберите подарок.':'Нажмите на свою сферу. Покажем, каким может быть ваше приложение.';
+ document.documentElement.toggleAttribute('data-pick',!S.picked);$('#ttl').textContent=S.picked?client?.name||'Ваше приложение':'Чем вы занимаетесь?';$('#lead').textContent=S.picked?'Основа уже собрана. Что добавим?':'Нажмите на свою сферу. Покажем, каким может быть ваше приложение.';
  $('#again').hidden=!S.picked||Boolean(client);$('#own').hidden=!S.picked||S.n!=='other'||Boolean(client?.name);
  $('#niches').innerHTML=S.picked?'':Object.entries(NI).map(([k,x],i)=>`<button data-a="niche" data-v="${k}" style="--i:${i};--c:${x.c};--p2:${x.p};--p1:color-mix(in srgb,${x.c} 42%,#fff);--p3:color-mix(in srgb,${x.c} 52%,#140a18)">${art(k)}<span>${x.t}</span></button>`).join('');
- const cols=columns(),full=S.rows>=Math.max(...cols.map(c=>c.length));
- $('#funcs').innerHTML=S.picked?`<div class="ts"><h2>Для клиентов</h2><h2>Для вас</h2>${range(S.rows).map(i=>tile(cols[0][i])+tile(cols[1][i])).join('')}</div>${full?'':'<button class="ghost morb" data-a="more">Показать ещё</button>'}`:'';
- $('#count').textContent=S.f.length?`Выбрано: ${S.f.length}`:'Можно взять только подарок';
- $('#sum').innerHTML=`<p class="small">Товары, цены и цифры в телефоне показаны для примера.</p>${full?'<div class="row"><button class="ghost" data-a="poster">Картинка для чата</button><button class="ghost" data-a="reset">Начать заново</button></div>':''}`}
+ $('#funcs').innerHTML=S.picked?`<div class="cats${S.cat<0?'':' open'}" id="cats" role="group" aria-label="Категории">${CATS.map(([k,t,,list],i)=>{const n=list.filter(x=>S.f.includes(x)).length;return`<button data-a="cat" data-v="${i}" aria-pressed="${i===S.cat}">${ic(k)}<span>${t}</span>${n?`<em aria-label="выбрано ${n}">${n}</em>`:''}</button>`}).join('')}</div><div id="cat">${catBody()}</div>`:'';
+ $('#count').textContent=S.f.length?`Готово · выбрано ${S.f.length}`:'Выбрать подарок';
+ $('#sum').innerHTML='<p class="small">Товары, цены и цифры в телефоне показаны для примера.</p>'}
 /* Уведомление живёт поверх экрана телефона, поэтому не пропадает при перерисовке */
 function hideNote(){clearTimeout(hideNote.t);$('#ntf').hidden=true}
 function showNote(){hideNote();const k=Object.keys(NOTE).find(k=>S.f.includes(k));if(!S.picked||!k||!$('#fin').hidden)return;const[a,b]=NOTE[k]();hideNote.t=setTimeout(()=>{const n=$('#ntf');n.dataset.v=k;n.innerHTML=`<span class="ai">${letter()}</span><span><b>${a}</b><br>${b}</span>`;n.hidden=false;hideNote.t=setTimeout(hideNote,5000)},700)}
@@ -232,7 +241,7 @@ function goBack(){if(!$('#poster').hidden)A.px();else if(!$('#fin').hidden)S.pag
 function syncScreen(){const over=!$('#fin').hidden||!$('#poster').hidden;showScreen(over,over||S.picked&&!client)}
 /* Новый экран мягко появляется */
 function enter(){const p=$('.page');p.classList.remove('in');void p.offsetWidth;p.classList.add('in')}
-const PICK=new Set(['niche','fn','gift','view']),MAIN=new Set(['fin','more','big']);
+const PICK=new Set(['niche','cat','fn','gift','view']),MAIN=new Set(['fin','big']);
 function links(){document.querySelectorAll('[data-send]').forEach(a=>a.href=tgUrl({gift:false,price:true}[a.dataset.send]))}
 function go(n){S.page=n;finView();syncScreen();$('#fin').scrollTop=0}
 async function clip(t,msg){let ok=true;try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();ok=document.execCommand('copy');a.remove()}toast(ok?msg:'Не удалось скопировать')}
@@ -240,17 +249,20 @@ const pair=v=>v.split(',').map(Number),up=(k,v)=>{S[k]=v;phone(1)};
 const A={
  paid(){up('paid',!S.paid)},ask(v){S.chat=[...S.chat,+v].slice(-3);phone();const b=$('#scr .bd');b.scrollTop=b.scrollHeight},when(v){up('when',v)},merged(){up('merged',!S.merged)},al(v){S.al[v]=1;phone(1)},alr(){up('al',[0,0,0])},ap(v){const[i,y]=pair(v);S.ap[i]=y?'Одобрено':'Отклонено';phone(1)},ch(v){S.ch[v]=S.ch[v]?0:1;phone(1)},fp(v){up('fp',v)},doc(v){up('doc',+v)},db(v){S.db[v]=1;phone(1)},les(){up('les',S.les<4?S.les+1:0)},sy(v){S.sy[v]=S.sy[v]?0:1;phone(1)},work(){up('work',!S.work)},
  fin(){hideNote();S.touched=true;$('#fin').hidden=false;document.body.style.overflow='hidden';setBig(false);S.view='app';S.tab='home';phone();go(1);if(S.f.length)boom()},fx(){$('#fin').hidden=true;setBig(false);placePhone();document.body.style.overflow='';all()},
- big(){setBig(!document.documentElement.hasAttribute('data-big'))},more(){S.rows+=2;S.touched=true;side()},note(){const k=$('#ntf').dataset.v;hideNote();S.view='app';S.tab=k;phone()},
+ big(){setBig(!document.documentElement.hasAttribute('data-big'))},
+ cat(v){S.touched=true;clearTimeout(openFirst.t);if(+v===S.cat)return;openCat(+v);
+  /* Если плитки не поместились, подвигаем страницу, но категории оставляем на виду */
+  const low=$('#cat').getBoundingClientRect().bottom+8-$('.bar').getBoundingClientRect().top,top=$('#funcs').getBoundingClientRect().top-12;if(low>0&&top>0)scrollBy({top:Math.min(low,top),behavior:calm()?'auto':'smooth'})},
+ note(){const k=$('#ntf').dataset.v;hideNote();S.view='app';S.tab=k;phone()},
  prev(){go(S.page-1)},gift(v){S.gift=S.gift===v?'':v;document.querySelectorAll('.bon button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.gift));$('#gn').textContent=giftNote();$('[data-send=price]').textContent=S.gift?'Подарок + узнать цену и срок':'Узнать цену и срок';links()},
- niche(v){Object.assign(S,demo(),{n:v,tab:'home',view:'app',picked:true,f:FIRST[v].flat(),rows:3});all();scrollTo(0,0);enter();showNote()},repick(){hideNote();S.picked=false;setBig(false);all();scrollTo(0,0);enter()},
- fn(v){S.touched=true;S.view='app';if(S.f.includes(v)){S.f=S.f.filter(x=>x!==v);S.tab='home'}else{S.f.push(v);S.tab=base().includes(v)?'home':v}if(!S.f.includes($('#ntf').dataset.v))hideNote();all();$(`.t[data-v=${v}]`)?.focus({preventScroll:true})},
+ niche(v){Object.assign(S,demo(),{n:v,tab:'home',view:'app',picked:true,f:FIRST[v].flat(),cat:-1});all();scrollTo(0,0);enter();showNote();openFirst()},repick(){hideNote();S.picked=false;setBig(false);all();scrollTo(0,0);enter()},
+ fn(v){S.touched=true;S.view='app';if(S.f.includes(v)){S.f=S.f.filter(x=>x!==v);S.tab='home'}else{S.f.push(v);S.tab=base().includes(v)?'home':v}if(!S.f.includes($('#ntf').dataset.v))hideNote();all();const t=$(`.t[data-v=${v}]`);t?.focus({preventScroll:true});if(t&&!calm()){t.animate([{transform:'scale(.95)'},{transform:'scale(1.03)'},{transform:'none'}],{duration:260});$('#cats').children[S.cat].querySelector('em')?.animate([{transform:'scale(1.6)'},{transform:'none'}],{duration:300})}},
  view(v){if(v!=='app')S.from=v;else S.tab='home';S.view=v;phone()},open(v){S.from=v;S.view='app';S.tab='home';phone(0,1)},tab(v){S.tab=v;phone()},
  sel(v){up('sel',+v)},slot(v){up('slot',v)},book(){if(!S.slot)return toast('Выберите время');S.ok=true;phone()},again(){S.ok=false;S.slot=null;phone()},
  cart(v){const[i,d]=pair(v);S.cart[i]=Math.max(0,(S.cart[i]||0)+d);phone(1)},order(){if(!Object.values(S.cart).some(Boolean))return toast('Добавьте товар');S.cart={};phone(1);toast('Так владелец получит заказ')},
  sent(v){toast(v)},pic(){up('pic',!S.pic)},psend(){if(!S.pic)return toast('Сначала добавьте фото');S.pic=false;phone();toast('Так владелец получит заявку с фото')},step(){up('step',(S.step+1)%D().tr.length)},cert(v){up('cert',+v)},pts(){up('pts',S.pts+150)},
  rem(v){S.rem[v]=!S.rem[v];phone(1)},visit(){const n=+D().ps.match(/\d+/)[0],l=Math.min(S.left,n);up('left',l?l-1:n)},fr(){up('fr',S.fr+1)},vip(v){up('vip',v==='1')},star(v){up('star',+v)},rsend(){if(!S.star)return toast('Поставьте оценку');S.star=0;phone();toast('Так владелец получит отзыв')},
  stock(v){const[i,d]=pair(v);S.stock[i]=Math.max(0,S.stock[i]+d);phone(1)},task(v){S.done[v]=!S.done[v];phone(1)},old(v){up('old',v==='1')},sh(v){const[i,j]=pair(v);S.sh[i][j]=S.sh[i][j]?0:1;phone(1)},
- reset(){fresh();guardClosing(false);setBig(false);all();scrollTo(0,0)},
 
  poster(){const p=$('#poster');p.innerHTML=`<button class="ghost x" style="color:var(--ink)" data-a="px">Закрыть</button><div class="pw"><div class="prop" style="z-index:-1">${art(S.n)}</div><div class="tx"><h2>${esc(nm())}</h2><p>Своё приложение на айфоне и в Telegram</p><p style="font-size:15px">Это макет. Функции выбираете вы.</p></div><div class="ph"><div class="scr">${home()}</div></div><div class="ph"><div class="scr">${tgv()}</div></div></div>`;p.querySelectorAll('.pw button').forEach(b=>{b.removeAttribute('data-a');b.tabIndex=-1});p.hidden=false;document.body.style.overflow='hidden';p.querySelector('.x').focus()},px(){$('#poster').hidden=true;document.body.style.overflow=''},
  tgcopy(){void clip(text(),'Текст скопирован')},
@@ -308,7 +320,7 @@ function splashTargets(){
 function startSplash(){
  const rest=[$('.page'),$('.bar')];
  rest.forEach(e=>e.inert=true);
- void playSplash($('#hi'),splashTargets,()=>{rest.forEach(e=>e.inert=false);enter();showNote()});
+ void playSplash($('#hi'),splashTargets,()=>{rest.forEach(e=>e.inert=false);enter();showNote();if(S.picked)openFirst()});
 }
 /* Сначала рисуем страницу, потом подключаем Telegram: клиент не ждёт его скрипт */
 async function initialize() {
@@ -323,6 +335,7 @@ async function initialize() {
  S.dark=webApp.colorScheme==='dark';
  if(!client&&!S.picked)useClient(webApp.initDataUnsafe?.start_param);
  all();
+ if(client&&!$('#hi'))openFirst();
  syncScreen();
  if(!$('#fin').hidden)finView();
 }
