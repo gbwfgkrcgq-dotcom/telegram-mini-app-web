@@ -162,7 +162,7 @@ body { padding-top: var(--sat); }
 .a h1 { overflow-wrap: anywhere; }
 .a h1::before { font-size: 13px !important; letter-spacing: .01em !important; margin-bottom: 10px !important; }
 /* Шесть категорий всегда на виду, под ними плитки открытой */
-.cats { position: sticky; top: 0; z-index: 3; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-inline: -4px; padding: calc(4px + var(--sat)) 4px 8px; background: var(--page); }
+.cats { position: sticky; top: var(--sat); z-index: 3; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-inline: -4px; padding: 6px 4px 8px; background: var(--page); }
 .cats button {
   position: relative; display: flex; align-items: center; gap: 7px; min-height: 76px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 14px;
   background: var(--surf); color: var(--ink); font-size: 13px; font-weight: 600; line-height: 1.15; text-align: left;
@@ -183,10 +183,8 @@ body { padding-top: var(--sat); }
 .ts .t .ti { grid-row: span 2; align-self: center; color: var(--soft); }
 .ts .t b { font-size: 14px; line-height: 1.2; align-self: end; }
 .ts .t small { color: var(--soft); font-size: 12px; line-height: 1.25; }
-.ts .t i { position: absolute; top: 7px; right: 8px; font: 600 14px/1 sans-serif; color: var(--soft); }
 .ts .t.on { background: var(--pick); border-color: color-mix(in srgb, var(--ui) 55%, var(--surf)); }
 .ts .t.on .ti { color: var(--ui-text); }
-.ts .t.on i { color: var(--ui-text); }
 .free { margin: 0 0 12px; font-size: 14px; color: var(--soft); }
 .ph { position: relative; }
 #ntf {
@@ -208,7 +206,6 @@ body { padding-top: var(--sat); }
 .bon button[aria-pressed=true] { box-shadow: 0 0 0 2px var(--ui); }
 .bon img { flex: none; width: 64px; height: 64px; object-fit: cover; border-radius: 20%; }
 .bon b { margin: 0; font-size: 14px; line-height: 1.25; }
-.gn { margin-top: 10px; min-height: 3em; color: var(--soft); font-size: 14px; }
 .opt { display: block; margin-top: 12px; font-size: 14px; color: var(--soft); }
 .det { margin-top: 8px; border-top: 1px solid var(--line); }
 .det summary { padding: 14px 0; cursor: pointer; font-weight: 600; }
@@ -250,7 +247,6 @@ a.main.lk { display: grid; place-items: center; text-decoration: none; }
 @media (max-width: 379px) {
   .ts .t { padding: 10px 20px 10px 8px; column-gap: 6px; }
   .ts .t b { font-size: 13px; letter-spacing: -.01em; }
-  .ts .t i { top: 6px; right: 6px; }
 }
 /* Последний шаг: одно действие, запасной путь не спорит с главным */
 .last { display: grid; gap: 14px; text-align: center; }
@@ -298,4 +294,97 @@ a.main.lk { display: grid; place-items: center; text-decoration: none; }
 @media (max-width: 900px) {
   #fin:has(> .go) { display: flex; flex-direction: column; }
   #fin > .sumv { flex: 1 0 auto; width: 100%; }
+}
+
+/* ========== Доработка дизайна ========== */
+html { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
+button, a { touch-action: manipulation; }
+
+/* Темы: пример приложения и подсказки берут цвета клиента, а не свои */
+.live .scr, .live .scr.dark { --bg: var(--back); --card: var(--surf); --tx: var(--ink); --mu: var(--soft); }
+#toast { background: var(--ink); color: var(--page); font-weight: 500; }
+
+/* Безопасные зоны: кнопка всегда выше полоски айфона, но без лишней пустоты */
+.bar, .go { padding-bottom: max(12px, calc(var(--sab) + 2px)); }
+.cats::before { content: ''; position: absolute; inset: auto 0 100%; height: var(--sat); background: inherit; }
+.live .tabs { padding-bottom: 7px; }
+
+/* Нажатие видно пальцем: элемент слегка проседает */
+button, a.main, a.ghost { transition: scale .16s cubic-bezier(.2, .8, .2, 1), background-color .2s, border-color .2s, color .2s; }
+:is(button, a.main, a.ghost):active { scale: .97; filter: none; }
+.cats button { transition: scale .16s, min-height .45s cubic-bezier(.2, 1, .3, 1), background-color .2s, border-color .2s, color .2s; }
+
+/* Отметка: пустой кружок с плюсом или закрашенный с галочкой */
+.ts .t i, .bon i { position: relative; flex: none; width: 22px; height: 22px; border: 1.5px solid color-mix(in srgb, var(--ink) 28%, var(--surf)); border-radius: 50%; transition: background-color .2s, border-color .2s; }
+.ts .t i::before, .ts .t i::after { content: ''; position: absolute; inset: 0; margin: auto; width: 10px; height: 1.5px; border-radius: 1px; background: var(--soft); }
+.ts .t i::after { rotate: 90deg; }
+.ts .t.on i, .bon [aria-pressed=true] i { background: var(--ui); border-color: var(--ui); }
+.ts .t.on i::before { content: none; }
+.ts .t.on i::after, .bon [aria-pressed=true] i::after { content: ''; position: absolute; inset: 0; margin: auto; width: 5px; height: 9px; border: solid #fff; border-width: 0 2px 2px 0; border-radius: 0; background: none; rotate: 45deg; translate: 0 -1px; }
+
+/* Плитки: результат крупно, отметка на одном месте, одинаковая высота */
+.ts { grid-auto-rows: 1fr; }
+.ts .t { display: grid; grid-template-columns: minmax(0, 1fr) 22px; grid-template-rows: auto 1fr; align-content: start; gap: 8px 6px; min-height: 92px; padding: 10px; border-radius: 16px; }
+.ts .t .ti { grid-row: 1; grid-column: 1; align-self: center; height: 22px; }
+.ts .t i { grid-row: 1; grid-column: 2; }
+.ts .t b { grid-row: 2; grid-column: 1 / -1; align-self: start; font-size: 14px; line-height: 1.22; }
+.ts .t small { display: none; }
+
+/* Подарки: что внутри, видно сразу у всех трёх */
+.bon, .bon button { grid-template-columns: minmax(0, 1fr); }
+.bon button { flex-direction: row; gap: 12px; padding: 10px 12px 10px 10px; border-radius: 16px; text-align: left; }
+.bon button > span { flex: 1; min-width: 0; }
+.bon b { display: block; font-size: 15px; line-height: 1.2; color: var(--ink); }
+.bon small { display: block; margin-top: 3px; font-size: 13px; line-height: 1.3; color: var(--soft); }
+.bon img { width: 64px; height: 64px; border-radius: 14px; }
+.bon button[aria-pressed=true] { box-shadow: 0 0 0 1px var(--ui); }
+
+/* Место под анимацию Lottie. Размер задан заранее, страница не прыгает */
+.mo { display: grid; place-items: center; width: 108px; height: 108px; margin: -6px auto 2px; color: var(--ui-text); font-size: 40px; }
+.mo .i { width: 52px; height: 52px; }
+.mo.sm { width: 88px; height: 88px; margin: 0 auto 4px; color: #34b27b; }
+.mo svg { display: block; }
+
+@media (max-width: 900px) {
+  .a h1 { font-size: 26px; }
+  .sumv > h2 { font-size: 24px; }
+  .sumv .free { text-align: center; text-wrap: balance; }
+  #card { padding: 14px 14px 12px; border-radius: 22px; overflow: visible; }
+  #card > svg { height: 62px; border-radius: 0 22px 0 0; }
+  #card b { min-height: 0; font-size: 20px; }
+  #card small { position: relative; display: block; max-width: 56%; min-height: 17px; margin-top: 3px; overflow: hidden; color: #fffd; font-size: 13px; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
+  .ics { margin-top: 12px; }
+  .cats button { font-size: 12.5px; border-radius: 13px; }
+  .bon img { width: 60px; height: 60px; }
+  .bon b { font-size: 15px; }
+}
+
+/* Класс .open есть и у нарисованного телефона: без этой строки категории моргают при каждом нажатии */
+.cats > button { animation: none; }
+
+/* Сферы: одинаковые плитки, картинка крупнее, подпись по центру */
+@media (max-width: 900px) {
+  .ns { grid-auto-rows: 1fr; }
+  .ns button { padding: 5px 5px 8px; gap: 6px; border-radius: 16px; font-size: 13px; line-height: 1.15; }
+  .ns svg { flex: none; height: auto; aspect-ratio: 300 / 166; border-radius: 11px; }
+  .ns button:last-child svg { aspect-ratio: 4 / 1; }
+  .ns span { display: grid; place-items: center; flex: none; min-height: 32px; margin: 0; }
+}
+
+/* Раскрывающийся список: своя стрелка вместо системного треугольника */
+.det summary { display: flex; align-items: center; justify-content: space-between; list-style: none; font-size: 15px; }
+.det summary::-webkit-details-marker { display: none; }
+.det summary::after { content: ''; width: 8px; height: 8px; margin-right: 6px; border: solid var(--soft); border-width: 0 2px 2px 0; rotate: 45deg; translate: 0 -2px; transition: rotate .2s, translate .2s; }
+.det[open] summary::after { rotate: 225deg; translate: 0 2px; }
+
+/* Низкий экран: все три подарка важнее анимации */
+@media (max-width: 900px) and (max-height: 680px) {
+  .sumv > .mo { display: none; }
+  .sumv > h2 { margin: 0; }
+  .sumv .free { margin-bottom: 8px; font-size: 13px; }
+  .bon { gap: 6px; }
+  .bon button { padding-block: 7px; }
+  .bon img { width: 48px; height: 48px; }
+  .bon b { font-size: 14px; }
+  .bon small { margin-top: 2px; font-size: 12px; line-height: 1.25; }
 }

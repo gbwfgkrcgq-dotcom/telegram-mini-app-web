@@ -1,11 +1,12 @@
-import { connectTelegram, guardClosing, haptic, showScreen } from './telegram.js?v=01ea9ea11a';
+import { connectTelegram, guardClosing, haptic, showScreen } from './telegram.js?v=685c013d11';
 import { decodeClient } from './link.js?v=720b5bbd7d';
+import { loadMotion, playMotion } from './motion.js?v=a3036e3f88';
 import { playSplash } from './splash.js?v=6931879ad9';
 
 /* Куда отправлять сборку */
 const recipient = 'myxagent';
 /* Подарки на выбор: [название, что получит клиент] */
-const BON={spy:['Проверка тайным клиентом','Напишем вам как обычный покупатель и расскажем, где могут теряться заявки.'],vid:['Видео вашего приложения','15 секунд: ваша иконка, ваше название, приложение открывается. Можно выложить в сторис.'],qr:['Макет таблички с QR-кодом','Готовый файл, останется напечатать. Посетитель наводит камеру и попадает на запись, отзывы или в Telegram.']};
+const BON={spy:['Проверка тайным клиентом','Напишем вам как покупатель и покажем, где могут теряться заявки.'],vid:['Видео вашего приложения','15 секунд с вашим названием. Можно выложить в сторис.'],qr:['Макет таблички с QR‑кодом','Навели камеру и попали на запись, отзывы или в Telegram.']};
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rub=n=>Math.round(n).toLocaleString('ru-RU').replace(/\s/g,' ')+' ₽',fp=p=>p?rub(p):'Бесплатно';
 const range=n=>[...Array(n).keys()];
@@ -141,13 +142,13 @@ let S;
 const demo=()=>({sel:0,slot:null,ok:false,cart:{},calc:null,pic:false,step:1,cert:3000,pts:350,rem:[true,true],left:5,fr:2,vip:true,ba:50,star:0,stock:[12,4,8],done:[true,false,false],old:true,sh:[[1,1,0,0,1],[0,1,1,1,0],[1,0,1,1,1]],pct:40,paid:false,chat:[],when:'09:00',merged:false,al:[0,0,0],ap:['','',''],ch:[1,1,0,0],fp:'',doc:0,db:[0,0,0],les:2,sy:[1,1,0],work:false});
 /* client: сфера и, если указано, название из личной ссылки. picked: сфера уже известна */
 let client=null;
-const fresh=()=>S={name:client?.name||'',n:client?.niche||'other',picked:Boolean(client),field:'',dark:S?.dark||false,f:client?FIRST[client.niche].flat():[],cat:-1,touched:false,price:false,gift:'vid',page:1,view:'app',from:'home',tab:'home',...demo()};fresh();
+const fresh=()=>S={name:client?.name||'',n:client?.niche||'other',picked:Boolean(client),field:'',dark:S?.dark||false,f:client?FIRST[client.niche].flat():[],cat:-1,last:'',touched:false,price:false,gift:'vid'/* Подарок обещали на звонке, поэтому он выбран всегда */,page:1,view:'app',from:'home',tab:'home',...demo()};fresh();
 const D=()=>NI[S.n],nm=()=>S.name.trim()||D().ex,ord=()=>Object.keys(FN).filter(k=>S.f.includes(k)),letter=()=>{const w=nm().match(/«([^»]+)/)?.[1]||nm();return esc([...w][0].toUpperCase())};
 const st=()=>'<div class="isl"></div><div class="st"><span>9:41</span><i class="bat"></i></div>';
 const qty=(a,i,v,n)=>`<span class="q"><button data-a="${a}" data-v="${i},-1" aria-label="Меньше: ${n}">−</button><b>${v}</b><button data-a="${a}" data-v="${i},1" aria-label="Больше: ${n}">+</button></span>`;
 const r=(a,b,c)=>`<div class="r"><span>${a}${b?`<small>${b}</small>`:''}</span>${c||''}</div>`;
 const X={
- book:d=>S.ok?`<div class="ok"><h4>Готово, ждём вас</h4><p>${d.sv[S.sel][0]}<br>Завтра в ${S.slot}</p></div><button class="ab" data-a="again">Выбрать ещё</button>`:`<h4>Что выбираете?</h4>${d.sv.map((x,i)=>`<button class="r ${S.sel===i?'on':''}" data-a="sel" data-v="${i}"><span>${x[0]}</span><b>${fp(x[1])}</b></button>`).join('')}<div class="sl">${['10:00','12:30','15:00','16:30','18:00','19:30'].map(t=>`<button data-a="slot" data-v="${t}" class="${S.slot===t?'on':''}">${t}</button>`).join('')}</div><button class="ab" data-a="book">Выбрать на завтра</button>`,
+ book:d=>S.ok?`<div class="ok"><div class="mo sm" data-motion="done" aria-hidden="true">✓</div><h4>Готово, ждём вас</h4><p>${d.sv[S.sel][0]}<br>Завтра в ${S.slot}</p></div><button class="ab" data-a="again">Выбрать ещё</button>`:`<h4>Что выбираете?</h4>${d.sv.map((x,i)=>`<button class="r ${S.sel===i?'on':''}" data-a="sel" data-v="${i}"><span>${x[0]}</span><b>${fp(x[1])}</b></button>`).join('')}<div class="sl">${['10:00','12:30','15:00','16:30','18:00','19:30'].map(t=>`<button data-a="slot" data-v="${t}" class="${S.slot===t?'on':''}">${t}</button>`).join('')}</div><button class="ab" data-a="book">Выбрать на завтра</button>`,
  shop:d=>{const s=d.gd.reduce((a,x,i)=>a+x[1]*(S.cart[i]||0),0);return `<h4>Каталог</h4>${d.gd.map((x,i)=>r(x[0],rub(x[1]),qty('cart',i,S.cart[i]||0,x[0]))).join('')}<button class="ab" data-a="order">Заказать${s?' на '+rub(s):''}</button>`},
  calc:d=>{const q=S.calc??Math.round((d.ca[2]+d.ca[3])/3);return `<h4>Сколько это стоит?</h4><div class="ok"><label for="rng">${d.ca[0]}: <b id="rv">${q}</b></label><input id="rng" type="range" min="${d.ca[2]}" max="${d.ca[3]}" value="${q}"><strong id="rs">${rub(q*d.ca[1])}</strong><p>Предварительный расчёт</p></div><button class="ab" data-a="sent" data-v="Так владелец получит заявку">Оставить заявку</button>`},
  photo:d=>`<h4>${d.ph}</h4><button class="pic" data-a="pic">${S.pic?art(S.n):ic('photo')+'Добавить фото'}</button><button class="ab" data-a="psend">Отправить заявку</button>`,
@@ -192,11 +193,11 @@ const tgv=()=>`<div class="tg"><div class="tgh">${st()}<div><span class="ai">${l
 const tiles=a=>`<div class="tl">${a.map(k=>`<button data-a="tab" data-v="${k}">${ic(k)}${FN[k][0]}</button>`).join('')}</div>`;
 function appv(){const d=D();if(S.tab!=='home'&&!S.f.includes(S.tab))S.tab='home';const o=ord(),cl=o.filter(k=>!INNER.includes(k)),inn=o.filter(k=>INNER.includes(k)),h=S.tab==='home',tb=['home',...[...cl,...inn].slice(0,3)],tgb=S.from==='tg'?'<div class="tgb"><span>Закрыть</span><span>Telegram</span></div>':'';
  return `<div class="hd">${st()}${tgb}${h?'':`<div class="t"><button data-a="tab" data-v="home" aria-label="На главную">${ic('back')}</button><div><h3>${FN[S.tab][0]}</h3><small>${['auto','report','plan','alert','approve','debt','pay'].includes(S.tab)?'Видит владелец':INNER.includes(S.tab)?'Видят владелец и сотрудники':esc(nm())}</small></div></div>`}</div><div class="bd ${h?'m':''}">${h?`<div class="hero"><h3>${esc(nm())}</h3><p>${d.tag}</p>${art(S.n).replace('<svg ','<svg preserveAspectRatio="xMidYMid slice" ')}</div>${cl.length?tiles(cl):''}${inn.length?`<p class="cap">Для владельца и сотрудников</p>${tiles(inn)}`:''}${o.length?'':'<p class="cap">Выберите функции, и они появятся здесь.</p>'}`:X[S.tab](d)}</div><div class="tabs">${tb.map(k=>`<button data-a="tab" data-v="${k}" class="${k===S.tab?'on':''}">${ic(k)}${k==='home'?'Главная':FN[k][2]}</button>`).join('')}</div>`}
-function phone(keep,anim){const y=keep?$('#scr .bd')?.scrollTop||0:0,e=$('#scr');e.className='scr'+(S.dark&&S.view==='app'?' dark':'')+(anim?' open':'');e.innerHTML={home,tg:tgv,app:appv}[S.view]();if(keep&&$('#scr .bd'))$('#scr .bd').scrollTop=y;$('#views').innerHTML=Object.entries(VIEWS).map(([k,t])=>`<button data-a="view" data-v="${k}" aria-pressed="${k===S.view}">${t}</button>`).join('')}
-const tile=k=>{const on=S.f.includes(k);return`<button class="t${on?' on':''}" data-a="fn" data-v="${k}" aria-pressed="${on}"><span class="ti">${ic(k)}</span><b>${WIN[k]}</b><small>${FN[k][0]}</small><i aria-hidden="true">${on?'✓':'＋'}</i></button>`};
+function phone(keep,anim){const y=keep?$('#scr .bd')?.scrollTop||0:0,e=$('#scr');e.className='scr'+(S.dark&&S.view==='app'?' dark':'')+(anim?' open':'');e.innerHTML={home,tg:tgv,app:appv}[S.view]();if(keep&&$('#scr .bd'))$('#scr .bd').scrollTop=y;$('#views').innerHTML=Object.entries(VIEWS).map(([k,t])=>`<button data-a="view" data-v="${k}" aria-pressed="${k===S.view}">${t}</button>`).join('');void playMotion(e)}
+const tile=k=>{const on=S.f.includes(k);return`<button class="t${on?' on':''}" data-a="fn" data-v="${k}" aria-pressed="${on}"><span class="ti">${ic(k)}</span><b>${WIN[k]}</b><small>${FN[k][0]}</small><i aria-hidden="true"></i></button>`};
 /* На телефоне вместо нарисованного телефона карточка. Пустые места видно сразу, поэтому страница не прыгает, когда функций становится больше */
 const SLOTS=14,small=()=>matchMedia('(max-width:900px)').matches;
-function card(){const o=ord(),over=o.length>SLOTS,list=over?o.slice(0,SLOTS-1):o;$('#card').innerHTML=`${art(S.n).replace('<svg ','<svg preserveAspectRatio="xMaxYMid slice" ')}<b>${esc(nm())}</b><span class="ics" aria-hidden="true">${list.map(k=>`<i data-k="${k}">${ic(k)}</i>`).join('')}${over?`<i data-k="more">+${o.length-list.length}</i>`:'<i class="no"></i>'.repeat(SLOTS-list.length)}</span>`}
+function card(){const o=ord(),over=o.length>SLOTS,list=over?o.slice(0,SLOTS-1):o;$('#card').innerHTML=`${art(S.n).replace('<svg ','<svg preserveAspectRatio="xMaxYMid slice" ')}<b>${esc(nm())}</b><small role="status">${S.last||D().tag}</small><span class="ics" aria-hidden="true">${list.map(k=>`<i data-k="${k}">${ic(k)}</i>`).join('')}${over?`<i data-k="more">+${o.length-list.length}</i>`:'<i class="no"></i>'.repeat(SLOTS-list.length)}</span>`}
 const catBody=()=>S.cat<0?'':`<h2>${CATS[S.cat][2]}</h2><div class="ts">${inCat(S.cat).map(tile).join('')}</div>`;
 const calm=()=>'lite' in document.documentElement.dataset||matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* Плитки вылетают из нажатой категории. Сами категории остаются на месте, возвращаться к ним не нужно */
@@ -206,12 +207,12 @@ function openCat(i){S.cat=i;const box=$('#cats');box.classList.add('open');[...b
  document.querySelectorAll('#cat .t').forEach((t,j)=>{const r=t.getBoundingClientRect();t.animate([{transform:`translate(${c.left+c.width/2-r.left-r.width/2}px,${c.top+c.height/2-r.top-r.height/2}px) scale(.2)`,opacity:0},{opacity:1,offset:.45},{transform:'none',opacity:1}],{duration:520,delay:j*40,easing:'cubic-bezier(.2,1.1,.3,1)',fill:'backwards'})})}
 function openFirst(){clearTimeout(openFirst.t);openFirst.t=setTimeout(()=>{if(S.picked&&S.cat<0)openCat(startCat())},900)}
 function side(){const d=D(),R=document.documentElement.style;R.setProperty('--c',d.c);R.setProperty('--p2',d.p);$('#pl').innerHTML=$('#pr').innerHTML=art(S.n);
- document.documentElement.toggleAttribute('data-pick',!S.picked);$('#ttl').textContent=S.picked?client?.name||'Ваше приложение':'Чем вы занимаетесь?';$('#lead').textContent=S.picked?'Основа уже собрана. Что добавим?':'Нажмите на свою сферу. Покажем, каким может быть ваше приложение.';
+ document.documentElement.toggleAttribute('data-pick',!S.picked);$('#ttl').textContent=S.picked?'Что добавим?':'Чем вы занимаетесь?';$('#lead').textContent=S.picked?'Основа готова. Нажмите, что нравится.':'Покажем, каким может быть ваше приложение.';
  $('#again').hidden=!S.picked||Boolean(client);$('#own').hidden=!S.picked||S.n!=='other'||Boolean(client?.name);
- $('#niches').innerHTML=S.picked?'':Object.entries(NI).map(([k,x],i)=>`<button data-a="niche" data-v="${k}" style="--i:${i};--c:${x.c};--p2:${x.p};--p1:color-mix(in srgb,${x.c} 42%,#fff);--p3:color-mix(in srgb,${x.c} 52%,#140a18)">${art(k)}<span>${x.t}</span></button>`).join('');
+ $('#niches').innerHTML=S.picked?'':Object.entries(NI).map(([k,x],i)=>`<button data-a="niche" data-v="${k}" style="--i:${i};--c:${x.c};--p2:${x.p};--p1:color-mix(in srgb,${x.c} 42%,#fff);--p3:color-mix(in srgb,${x.c} 52%,#140a18)">${art(k)}<span>${x.t.split(',')[0]}</span></button>`).join('');
  $('#funcs').innerHTML=S.picked?`<div class="cats${S.cat<0?'':' open'}" id="cats" role="group" aria-label="Категории">${CATS.map(([k,t,,list],i)=>{const n=list.filter(x=>S.f.includes(x)).length;return`<button data-a="cat" data-v="${i}" aria-pressed="${i===S.cat}">${ic(k)}<span>${t}</span>${n?`<em aria-label="выбрано ${n}">${n}</em>`:''}</button>`}).join('')}</div><div id="cat">${catBody()}</div>`:'';
  card();
- $('#count').textContent=S.f.length?`Готово · выбрано ${S.f.length}`:'Выбрать подарок';
+ $('#count').textContent=!S.f.length?'Выбрать подарок':small()?`Открыть приложение · ${S.f.length}`:`Готово · выбрано ${S.f.length}`;
  $('#sum').innerHTML='<p class="small">Товары, цены и цифры в телефоне показаны для примера.</p>'}
 /* Уведомление живёт поверх экрана телефона, поэтому не пропадает при перерисовке */
 function hideNote(){clearTimeout(hideNote.t);$('#ntf').hidden=true}
@@ -221,15 +222,15 @@ function boom(){if('lite' in document.documentElement.dataset||matchMedia('(pref
 /* Пример приложения один: он переезжает с главной на итог, а на телефоне открывается на весь экран */
 function movePhone(to){to.append($('#views'),$('#scr').parentElement)}
 function placePhone(){movePhone(($('#fin').hidden?null:$('#try'))||$('.stick'))}
-/* Подарок выбран всегда: его обещали на звонке, заявки без него быть не должно */
-const giftNote=()=>BON[S.gift][1];
+const giftArt=`<div class="mo" data-motion="gift" aria-hidden="true">${ic('cert')}</div>`;
 function finView(){movePhone($('.stick'));const back=(a,t)=>`<div class="ft"><button class="ghost" data-a="${a}">${t}</button></div>`,F=$('#fin'),demo=S.f.length&&!small();
  if(S.page===0)F.innerHTML=`<div class="lv">${back('back','Назад к выбору')}<section class="live" id="try" aria-label="Ваше приложение"></section><div class="go"><button class="main" data-a="next">Забрать подарок</button></div></div>`;
- if(S.page===1)F.innerHTML=`<div class="fw sumv">${back('back','Назад')}<h2>${demo?'Ваше приложение готово':'Выберите подарок'}</h2><div class="res">${demo?'<section class="try" id="try" aria-label="Ваше приложение"></section>':''}<div>${demo?'<h3 class="gh">Выберите подарок</h3>':''}<p class="free">Бесплатно, ни к чему не обязывает. Пришлём за 2 рабочих дня.</p><div class="bon" role="group" aria-label="Подарок">${Object.entries(BON).map(([k,x])=>`<button data-a="gift" data-v="${k}" aria-pressed="${S.gift===k}"><img src="./img/gift-${k}.${k==='spy'?'svg':'jpg'}" alt="" width="64" height="64"><b>${x[0]}</b></button>`).join('')}</div><p class="gn" id="gn" role="status">${giftNote()}</p>${S.f.length?`<details class="det"><summary>Что изменится в работе и что входит</summary><div class="chg">${ord().map(k=>`<article><span class="ci">${ic(k)}</span><h4>${FN[k][0]}</h4><div><p class="nw"><small>Сейчас</small>${SUM[k][0]}</p><p class="wl"><small>С приложением</small>${SUM[k][1]}</p></div></article>`).join('')}</div><ul class="inc"><li>Иконка приложения на телефоне, без App Store</li><li>То же приложение внутри Telegram</li><li>Панель, где вы сами меняете цены, товары и тексты</li><li>Запуск и обучение: покажем вам и сотрудникам, как пользоваться</li></ul></details>`:''}</div></div></div><div class="go"><a class="main" data-send="price" target="_blank" rel="noopener">Подарок + узнать цену и срок</a><a class="ghost" data-send="gift" target="_blank" rel="noopener">Забрать только подарок</a><small>Откроется чат с готовым сообщением. Просто отправьте его.</small></div>`;
- if(S.page===2)F.innerHTML=`<div class="fw">${back('back','Назад')}<h2>Остался один шаг</h2><section class="snd last"><p>Откройте чат и нажмите «Отправить». Сообщение уже написано.</p><a class="main lk" data-send="again" target="_blank" rel="noopener">Открыть чат</a><button class="txt" data-a="tgcopy">Чат пустой? Скопировать текст</button></section></div>`;
- placePhone();links()}
+ if(S.page===1)F.innerHTML=`<div class="fw sumv">${back('back','Назад')}${demo?'':giftArt}<h2>${demo?'Ваше приложение готово':'Выберите подарок'}</h2><div class="res">${demo?'<section class="try" id="try" aria-label="Ваше приложение"></section>':''}<div>${demo?'<h3 class="gh">Выберите подарок</h3>':''}<p class="free">Бесплатно, ни к чему не обязывает. Пришлём за 2 рабочих дня.</p><div class="bon" role="group" aria-label="Подарок">${Object.entries(BON).map(([k,x])=>`<button data-a="gift" data-v="${k}" aria-pressed="${S.gift===k}"><img src="./img/gift-${k}.${k==='spy'?'svg':'jpg'}" alt="" width="64" height="64"><span><b>${x[0]}</b><small>${x[1]}</small></span><i aria-hidden="true"></i></button>`).join('')}</div>${S.f.length?`<details class="det"><summary>Что изменится в работе и что входит</summary><div class="chg">${ord().map(k=>`<article><span class="ci">${ic(k)}</span><h4>${FN[k][0]}</h4><div><p class="nw"><small>Сейчас</small>${SUM[k][0]}</p><p class="wl"><small>С приложением</small>${SUM[k][1]}</p></div></article>`).join('')}</div><ul class="inc"><li>Иконка приложения на телефоне, без App Store</li><li>То же приложение внутри Telegram</li><li>Панель, где вы сами меняете цены, товары и тексты</li><li>Запуск и обучение: покажем вам и сотрудникам, как пользоваться</li></ul></details>`:''}</div></div></div><div class="go"><a class="main" data-send="price" target="_blank" rel="noopener">Подарок + узнать цену и срок</a><a class="ghost" data-send="gift" target="_blank" rel="noopener">Забрать только подарок</a><small>Откроется чат с готовым сообщением</small></div>`;
+ if(S.page===2)F.innerHTML=`<div class="fw">${back('back','Назад')}${giftArt}<h2>Остался один шаг</h2><section class="snd last"><p>Откройте чат и нажмите «Отправить». Сообщение уже написано.</p><a class="main lk" data-send="again" target="_blank" rel="noopener">Открыть чат</a><button class="txt" data-a="tgcopy">Чат пустой? Скопировать текст</button></section></div>`;
+ placePhone();links();void playMotion(F)}
 const all=()=>{side();phone()};
 function toast(t){$('#toast').textContent=t;$('#toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('#toast').hidden=true,2400)}
+const fail=t=>{feel('error');toast(t)},win=t=>{feel('success');toast(t)};
 const one=t=>t.replace(/\s+/g,' ').trim();
 /* Клиент видит этот текст и отправляет от своего имени: пишем нейтрально, цену просим, только если выбрал сам */
 const text=(price=S.price)=>{const names=a=>a.map(k=>FN[k][0].toLowerCase().replace('ии-','ИИ-').replace('1с','1С')).join(', '),b=base(),keep=ord().filter(k=>b.includes(k)),add=ord().filter(k=>!b.includes(k)),drop=b.filter(k=>!S.f.includes(k)),g=`«${BON[S.gift][0]}»`;
@@ -240,13 +241,15 @@ let inTg=false;
 function tgInit(webApp) {
  if (!webApp) return;
  inTg=true;
- connectTelegram(webApp,goBack);
+ connectTelegram(webApp,goBack,dark=>{S.dark=dark;phone(1)});
 }
 function goBack(){if(!$('#poster').hidden)A.px();else if(!$('#fin').hidden){if(S.page===0&&S.tab!=='home')A.tab('home');else if(S.page>1||S.page===1&&small()&&S.f.length)go(S.page-1);else A.fx()}else if(S.picked&&!client)A.repick();syncScreen()}
 function syncScreen(){const over=!$('#fin').hidden||!$('#poster').hidden;showScreen(over,over||S.picked&&!client)}
 /* Новый экран мягко появляется */
 function enter(){const p=$('.page');p.classList.remove('in');void p.offsetWidth;p.classList.add('in')}
-const PICK=new Set(['niche','cat','fn','gift','view']),MAIN=new Set(['fin','next']);
+/* Каждое нажатие отзывается один раз: обычное щёлкает, главное толкает сильнее, а ошибку и успех действие сообщает само */
+const MAIN=new Set(['fin','next']);let felt=false;
+function feel(kind){felt=true;haptic(kind)}
 function links(){document.querySelectorAll('[data-send]').forEach(a=>a.href=tgUrl({gift:false,price:true}[a.dataset.send]))}
 function go(n){S.page=n;finView();syncScreen();$('#fin').scrollTop=0}
 async function clip(t,msg){let ok=true;try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();ok=document.execCommand('copy');a.remove()}toast(ok?msg:'Не удалось скопировать')}
@@ -261,21 +264,21 @@ const A={
   /* Если плитки не поместились, подвигаем страницу, но категории оставляем на виду */
   const low=$('#cat').getBoundingClientRect().bottom+8-$('.bar').getBoundingClientRect().top,top=$('#funcs').getBoundingClientRect().top-12;if(low>0&&top>0)scrollBy({top:Math.min(low,top),behavior:calm()?'auto':'smooth'})},
  note(){const k=$('#ntf').dataset.v;hideNote();S.view='app';S.tab=k;phone()},
- gift(v){S.gift=v;document.querySelectorAll('.bon button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.gift));$('#gn').textContent=giftNote();links()},
- niche(v){Object.assign(S,demo(),{n:v,tab:'home',view:'app',picked:true,f:FIRST[v].flat(),cat:-1});all();scrollTo(0,0);enter();showNote();openFirst()},repick(){hideNote();S.picked=false;all();scrollTo(0,0);enter()},
- fn(v){S.touched=true;S.view='app';if(S.f.includes(v)){S.f=S.f.filter(x=>x!==v);S.tab='home'}else{S.f.push(v);S.tab=base().includes(v)?'home':v}if(!S.f.includes($('#ntf').dataset.v))hideNote();all();const t=$(`.t[data-v=${v}]`);t?.focus({preventScroll:true});if(t&&!calm()){const to=$(`#card [data-k=${v}]`),a=t.firstElementChild.getBoundingClientRect(),b=to?.getBoundingClientRect();if(b?.width)to.animate([{transform:`translate(${a.left+a.width/2-b.left-b.width/2}px,${a.top+a.height/2-b.top-b.height/2}px) scale(1.15)`},{transform:'none'}],{duration:480,easing:'cubic-bezier(.3,1.1,.4,1)'});t.animate([{transform:'scale(.95)'},{transform:'scale(1.03)'},{transform:'none'}],{duration:260});$('#cats').children[S.cat].querySelector('em')?.animate([{transform:'scale(1.6)'},{transform:'none'}],{duration:300})}},
+ gift(v){S.gift=v;document.querySelectorAll('.bon button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.gift));$('#fin [data-motion]')?.replay?.();links()},
+ niche(v){Object.assign(S,demo(),{n:v,tab:'home',view:'app',picked:true,f:FIRST[v].flat(),cat:-1,last:''});void loadMotion();all();scrollTo(0,0);enter();showNote();openFirst()},repick(){hideNote();S.picked=false;all();scrollTo(0,0);enter()},
+ fn(v){S.touched=true;S.view='app';const had=S.f.includes(v);S.last=`${had?'−':'+'} ${FN[v][0]}`;if(had){S.f=S.f.filter(x=>x!==v);S.tab='home'}else{S.f.push(v);S.tab=base().includes(v)?'home':v}if(!S.f.includes($('#ntf').dataset.v))hideNote();all();const t=$(`.t[data-v=${v}]`);t?.focus({preventScroll:true});if(t&&!calm()){const to=$(`#card [data-k=${v}]`),a=t.firstElementChild.getBoundingClientRect(),b=to?.getBoundingClientRect();if(b?.width)to.animate([{transform:`translate(${a.left+a.width/2-b.left-b.width/2}px,${a.top+a.height/2-b.top-b.height/2}px) scale(1.15)`},{transform:'none'}],{duration:480,easing:'cubic-bezier(.3,1.1,.4,1)'});t.animate([{transform:'scale(.95)'},{transform:'scale(1.03)'},{transform:'none'}],{duration:260});$('#cats').children[S.cat].querySelector('em')?.animate([{transform:'scale(1.6)'},{transform:'none'}],{duration:300})}},
  view(v){if(v!=='app')S.from=v;else S.tab='home';S.view=v;phone()},open(v){S.from=v;S.view='app';S.tab='home';phone(0,1)},tab(v){S.tab=v;phone()},
- sel(v){up('sel',+v)},slot(v){up('slot',v)},book(){if(!S.slot)return toast('Выберите время');S.ok=true;phone()},again(){S.ok=false;S.slot=null;phone()},
- cart(v){const[i,d]=pair(v);S.cart[i]=Math.max(0,(S.cart[i]||0)+d);phone(1)},order(){if(!Object.values(S.cart).some(Boolean))return toast('Добавьте товар');S.cart={};phone(1);toast('Так владелец получит заказ')},
- sent(v){toast(v)},pic(){up('pic',!S.pic)},psend(){if(!S.pic)return toast('Сначала добавьте фото');S.pic=false;phone();toast('Так владелец получит заявку с фото')},step(){up('step',(S.step+1)%D().tr.length)},cert(v){up('cert',+v)},pts(){up('pts',S.pts+150)},
- rem(v){S.rem[v]=!S.rem[v];phone(1)},visit(){const n=+D().ps.match(/\d+/)[0],l=Math.min(S.left,n);up('left',l?l-1:n)},fr(){up('fr',S.fr+1)},vip(v){up('vip',v==='1')},star(v){up('star',+v)},rsend(){if(!S.star)return toast('Поставьте оценку');S.star=0;phone();toast('Так владелец получит отзыв')},
+ sel(v){up('sel',+v)},slot(v){up('slot',v)},book(){if(!S.slot)return fail('Выберите время');S.ok=true;feel('success');phone()},again(){S.ok=false;S.slot=null;phone()},
+ cart(v){const[i,d]=pair(v);S.cart[i]=Math.max(0,(S.cart[i]||0)+d);phone(1)},order(){if(!Object.values(S.cart).some(Boolean))return fail('Добавьте товар');S.cart={};phone(1);win('Так владелец получит заказ')},
+ sent(v){win(v)},pic(){up('pic',!S.pic)},psend(){if(!S.pic)return fail('Сначала добавьте фото');S.pic=false;phone();win('Так владелец получит заявку с фото')},step(){up('step',(S.step+1)%D().tr.length)},cert(v){up('cert',+v)},pts(){up('pts',S.pts+150)},
+ rem(v){S.rem[v]=!S.rem[v];phone(1)},visit(){const n=+D().ps.match(/\d+/)[0],l=Math.min(S.left,n);up('left',l?l-1:n)},fr(){up('fr',S.fr+1)},vip(v){up('vip',v==='1')},star(v){up('star',+v)},rsend(){if(!S.star)return fail('Поставьте оценку');S.star=0;phone();win('Так владелец получит отзыв')},
  stock(v){const[i,d]=pair(v);S.stock[i]=Math.max(0,S.stock[i]+d);phone(1)},task(v){S.done[v]=!S.done[v];phone(1)},old(v){up('old',v==='1')},sh(v){const[i,j]=pair(v);S.sh[i][j]=S.sh[i][j]?0:1;phone(1)},
 
  poster(){const p=$('#poster');p.innerHTML=`<button class="ghost x" style="color:var(--ink)" data-a="px">Закрыть</button><div class="pw"><div class="prop" style="z-index:-1">${art(S.n)}</div><div class="tx"><h2>${esc(nm())}</h2><p>Своё приложение на айфоне и в Telegram</p><p style="font-size:15px">Это макет. Функции выбираете вы.</p></div><div class="ph"><div class="scr">${home()}</div></div><div class="ph"><div class="scr">${tgv()}</div></div></div>`;p.querySelectorAll('.pw button').forEach(b=>{b.removeAttribute('data-a');b.tabIndex=-1});p.hidden=false;document.body.style.overflow='hidden';p.querySelector('.x').focus()},px(){$('#poster').hidden=true;document.body.style.overflow=''},
  tgcopy(){void clip(text(),'Текст скопирован')},
 
 };
-document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;if(PICK.has(a))haptic('select');else if(MAIN.has(a))haptic('tap');A[a]?.(b.dataset.v);if(a==='fn'||a==='gift')guardClosing(true);syncScreen()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;felt=false;A[a]?.(b.dataset.v);if(!felt)haptic(MAIN.has(a)?'push':a==='fn'&&S.f.includes(b.dataset.v)?'tap':'select');if(a==='fn'||a==='gift')guardClosing(true);syncScreen()});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.target.matches('input[type=text]'))e.target.blur()});
 document.addEventListener('click',e=>{const a=e.target.closest('[data-send]');if(!a)return;const how=a.dataset.send;
  if(how!=='again')S.price=how==='price';
@@ -286,7 +289,13 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-send]');if
  if(how!=='again'){haptic('success');guardClosing(false);setTimeout(()=>go(2),inTg?1500:400)}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')goBack()});
-document.addEventListener('input',e=>{const t=e.target,v=+t.value;if(t.id==='field')S.field=t.value;if(t.id==='rng'){S.calc=v;$('#rv').textContent=v;$('#rs').textContent=rub(v*D().ca[1])}if(t.id==='bar'){S.ba=v;$('#nw').style.clipPath=`inset(0 0 0 ${v}%)`}if(t.id==='pct'){S.pct=v;$('#pv').textContent=v;document.querySelectorAll('[data-rev]').forEach(b=>b.textContent=rub(b.dataset.rev*v/100))}});
+/* Ползунок щёлкает, как колёсико, но не чаще 20 раз в секунду */
+function tick(now){if(now-(tick.t||0)<50)return;tick.t=now;haptic('select')}
+/* Свайп по плиткам листает категории. От самого края не считаем: там жест «Назад» телефона */
+let from=null;
+document.addEventListener('touchstart',e=>{const t=e.touches[0];from=e.touches.length===1&&e.target.closest?.('#cat')&&t.clientX>24&&t.clientX<innerWidth-24?[t.clientX,t.clientY]:null},{passive:true});
+document.addEventListener('touchend',e=>{if(!from)return;const t=e.changedTouches[0],x=t.clientX-from[0],y=t.clientY-from[1],to=S.cat+(x<0?1:-1);from=null;if(Math.abs(x)<56||Math.abs(x)<Math.abs(y)*2||!CATS[to])return;A.cat(to);haptic('select')},{passive:true});
+document.addEventListener('input',e=>{const t=e.target,v=+t.value;if(t.type==='range')tick(e.timeStamp);if(t.id==='field')S.field=t.value;if(t.id==='rng'){S.calc=v;$('#rv').textContent=v;$('#rs').textContent=rub(v*D().ca[1])}if(t.id==='bar'){S.ba=v;$('#nw').style.clipPath=`inset(0 0 0 ${v}%)`}if(t.id==='pct'){S.pct=v;$('#pv').textContent=v;document.querySelectorAll('[data-rev]').forEach(b=>b.textContent=rub(b.dataset.rev*v/100))}});
 
 /* Повернули планшет или растянули окно: итог для телефона и для компьютера устроен по-разному */
 matchMedia('(max-width:900px)').addEventListener('change',()=>{if(!$('#fin').hidden&&S.page<2)go(small()&&S.f.length?0:1)});
@@ -340,6 +349,7 @@ async function initialize() {
  if(!webApp)return;
  tgInit(webApp);
  S.dark=webApp.colorScheme==='dark';
+ if(client)void loadMotion();
  if(!client&&!S.picked)useClient(webApp.initDataUnsafe?.start_param);
  all();
  if(client&&!$('#hi'))openFirst();

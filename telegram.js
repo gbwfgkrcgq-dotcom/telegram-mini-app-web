@@ -7,7 +7,7 @@ const can = version => Boolean(app?.isVersionAtLeast(version));
 
 if (/Android/i.test(navigator.userAgent)) root.dataset.platform = 'android';
 
-export function connectTelegram(webApp, onBack) {
+export function connectTelegram(webApp, onBack, onTheme) {
   app = webApp;
   root.dataset.tg = '';
   if (app.platform.startsWith('android')) root.dataset.platform = 'android';
@@ -18,7 +18,7 @@ export function connectTelegram(webApp, onBack) {
     root.dataset.theme = app.colorScheme === 'dark' ? 'dark' : 'light';
   };
   applyTheme();
-  app.onEvent('themeChanged', applyTheme);
+  app.onEvent('themeChanged', () => { applyTheme(); onTheme(app.colorScheme === 'dark'); });
   if (can('6.1')) {
     root.dataset.tgBack = '';
     app.BackButton.onClick(onBack);
@@ -51,6 +51,7 @@ export function haptic(kind) {
   if (!can('6.1')) return;
   if (kind === 'select') app.HapticFeedback.selectionChanged();
   else if (kind === 'tap') app.HapticFeedback.impactOccurred('light');
+  else if (kind === 'push') app.HapticFeedback.impactOccurred('medium');
   else app.HapticFeedback.notificationOccurred(kind);
 }
 
