@@ -30,11 +30,11 @@ export function connectTelegram(webApp, onBack) {
   app.expand();
 }
 
-/* nested: открыт экран, с которого можно вернуться назад */
-export function showScreen(nested) {
+/* nested: поверх страницы открыт итог, у него другой фон. back: есть куда вернуться */
+export function showScreen(nested, back = nested) {
   if (!can('6.1')) return;
   const color = nested ? 'secondary_bg_color' : 'bg_color';
-  app.BackButton[nested ? 'show' : 'hide']();
+  app.BackButton[back ? 'show' : 'hide']();
   app.setHeaderColor(color);
   app.setBackgroundColor(color);
   if (can('7.10')) app.setBottomBarColor(color);

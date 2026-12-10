@@ -3,10 +3,8 @@
 .brand img, .brand-icon { display: block; border-radius: 9px; object-fit: cover; }
 .brand-icon { width: 100%; height: 100%; }
 .workspace-brand { padding: 14px max(18px, 3vw); border-bottom: 1px solid var(--line); }
-#hi a { color: var(--ink); width: fit-content; text-underline-offset: .2em; }
 #platform-status { max-width: 35rem; padding: 30px 20px; margin: 15vh auto; font-size: 19px; }
 [data-branded] .hit:before, [data-branded] .a h1:before { content: none; }
-[data-branded] .hib button { background: var(--ui); }
 
 /* ---------- Цвета: свои в браузере, из темы пользователя в Telegram ---------- */
 :root { --page: #fff; --back: #f4f4f7; --surf: #fff; --field: #fafafb; --ui-text: var(--ui); }
@@ -29,7 +27,6 @@
 [data-theme=dark] { --pick: color-mix(in srgb, var(--ui) 26%, var(--surf)); }
 
 body { background: var(--page); color: var(--ink); }
-:is([data-tg], [data-theme=dark]) #hi { background: var(--page); }
 .stage, #fin { background: var(--back); color: var(--ink); }
 .bar { background: color-mix(in srgb, var(--page) 93%, transparent); }
 .snd, .ns button, .f, .md button, .pr button, .ghost, .bon button, .snd button.sec { background: var(--surf); color: var(--ink); }
@@ -68,7 +65,6 @@ body { padding-top: var(--sat); }
 .page { min-height: calc(var(--app-h) - var(--sat)); }
 .bar { padding: 10px var(--gut-r) calc(10px + var(--sab)) var(--gut-l); }
 .bar > div { flex: 1 1 0; }
-#hi { padding: var(--sat) 0 var(--sab); }
 #toast { top: calc(14px + var(--sat)); }
 #poster .x { top: calc(16px + var(--sat)); }
 .fw { padding: calc(24px + var(--sat)) var(--gut-r) calc(32px + var(--sab)) var(--gut-l); }
@@ -86,14 +82,8 @@ body { padding-top: var(--sat); }
   .b { padding-bottom: 28px; }
   /* Панель стоит в потоке страницы, поэтому не закрывает последние кнопки */
   .bar { position: sticky; width: auto; }
-  .ns {
-    display: grid; grid-auto-flow: column; grid-auto-columns: clamp(104px, 29vw, 132px); grid-template-columns: none;
-    margin-inline: calc(-1 * var(--gut-l)) calc(-1 * var(--gut-r)); padding: 3px var(--gut-r) 3px var(--gut-l);
-    scroll-padding-inline: var(--gut-l); scroll-snap-type: x proximity; overscroll-behavior-x: contain; scrollbar-width: none;
-  }
-  .ns button { scroll-snap-align: start; font-size: 13px; }
   .pr { scrollbar-width: none; overscroll-behavior-x: contain; }
-  .ns::-webkit-scrollbar, .pr::-webkit-scrollbar { display: none; }
+  .pr::-webkit-scrollbar { display: none; }
   .look .sw { width: 44px; height: 44px; }
   .stick { padding: 16px 12px 24px; gap: 14px; }
   /* Макет телефона целиком помещается над нижней панелью */
@@ -120,7 +110,6 @@ body { padding-top: var(--sat); }
   .fw.wide .two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-height: 480px) and (max-width: 900px) {
-  .hit { gap: 14px; padding-block: 18px; }
   #hi h1 { font-size: 34px; }
   .bar { padding-block: 6px calc(6px + var(--sab)); }
 }
@@ -154,6 +143,40 @@ body { padding-top: var(--sat); }
   .try { order: 0; position: static; }
 }
 
+/* ---------- Приветствие ---------- */
+#hi {
+  position: fixed; inset: 0; z-index: 40; display: grid; align-items: center; overflow: hidden; cursor: pointer;
+  padding: var(--sat) var(--gut-r) var(--sab) var(--gut-l); color: var(--ink);
+}
+#hi::before { content: ''; position: absolute; inset: 0; background: var(--page); transition: opacity .5s; }
+#hi h1 { position: relative; width: 100%; max-width: 12em; margin: auto; font-size: clamp(38px, 11.5vw, 80px); font-weight: 700; line-height: 1.12; letter-spacing: -.035em; text-wrap: balance; }
+#hi .w { display: inline-block; animation: word .7s cubic-bezier(.2, .8, .2, 1) calc(var(--i) * 80ms) backwards; }
+#hi .hot { color: var(--ui-text); }
+#hi canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#hi.land { pointer-events: none; }
+#hi.land::before { opacity: 0; }
+#hi.land:not(.fly) h1 { opacity: 0; transition: opacity .3s; }
+@keyframes word { from { opacity: 0; filter: blur(12px); transform: translateY(.45em) scale(.94); } }
+@keyframes rise { from { opacity: 0; transform: translateY(22px); } }
+@keyframes pop { from { opacity: 0; transform: scale(.72); } }
+.page.in .a > :is(h1, p, label, .ghost) { animation: rise .5s cubic-bezier(.2, .8, .2, 1) backwards; }
+.page.in .ns button { animation: pop .55s cubic-bezier(.2, 1.35, .4, 1) calc(var(--i) * 28ms) backwards; }
+.page.in .stick > .ph { animation: pop .6s cubic-bezier(.2, 1.15, .4, 1) backwards; }
+.page.in .b { animation: rise .55s cubic-bezier(.2, .8, .2, 1) .12s backwards; }
+
+/* ---------- Первый вопрос: сфера ---------- */
+[data-pick] :is(.stage, .b, .bar) { display: none; }
+[data-pick] .page { display: block; max-width: 900px; margin: auto; }
+.ns:empty { display: none; }
+.ns { display: grid; overflow: visible; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 18px; padding-bottom: 24px; }
+.ns button:last-child { grid-column: span 2; }
+.ns button:last-child svg { height: auto; aspect-ratio: 2 / .553; }
+.ns span { overflow-wrap: anywhere; }
+#again { margin-top: 12px; }
+[data-tg-back] #again { display: none; }
+#own { display: block; margin-top: 14px; }
+#own input { margin-bottom: 0; }
+
 /* ---------- Короткий путь: выбор, итог с подарком, отправка ---------- */
 .a h1 { overflow-wrap: anywhere; }
 .morb { width: 100%; margin-top: -16px; }
@@ -183,8 +206,9 @@ body { padding-top: var(--sat); }
 a.main.lk { display: grid; place-items: center; text-decoration: none; }
 @media (max-width: 900px) {
   .a { padding-top: 18px; padding-bottom: 14px; }
+  .ns { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 14px; padding-bottom: 8px; }
+  .ns button { font-size: 13px; }
   .a > #lead { margin: 6px 0 0; }
-  #pick { margin-top: 12px; }
   .bar .main { min-width: 130px; }
   .bon button { gap: 8px; min-height: 66px; }
   .bon img { width: 44px; height: 44px; }
@@ -210,11 +234,10 @@ a.main.lk { display: grid; place-items: center; text-decoration: none; }
 [data-tg] :is(button, .seg, .bar, .ns, h1, h2) { -webkit-user-select: none; user-select: none; }
 /* В Roboto буквы шире и плотнее, чем в шрифте айфона */
 [data-platform=android] :is(h1, h2, .disp, .hero h3) { letter-spacing: -.015em; }
-[data-platform=android] #hi h1 { letter-spacing: -.03em; }
 [data-lite] *, [data-lite] *::before, [data-lite] *::after { animation: none !important; transition: none !important; backdrop-filter: none !important; box-shadow: none !important; }
 [data-lite] .bar { background: var(--page); }
 @media (hover: hover) {
   :is(.ns button, .f, .bon button, .md button, .ghost):hover { border-color: color-mix(in srgb, var(--ink) 45%, var(--surf)); }
-  :is(.main, .hib button):hover { background: color-mix(in srgb, var(--ui) 86%, #000); }
+  .main:hover { background: color-mix(in srgb, var(--ui) 86%, #000); }
 }
 @media(prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
