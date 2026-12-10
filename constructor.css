@@ -274,3 +274,8 @@ a.main.lk { display: grid; place-items: center; text-decoration: none; }
 @media (max-width: 899px) and (max-height: 720px) {
   .stick { --peek: 205px; }
 }
+
+/* Последний шаг: одно действие, запасной путь не спорит с главным */
+.last { display: grid; gap: 14px; text-align: center; }
+.last p { margin: 0; font-size: 17px; }
+.last .txt { min-height: 44px; border: 0; background: none; color: var(--soft); font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
