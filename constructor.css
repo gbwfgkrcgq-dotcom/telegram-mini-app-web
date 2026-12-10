@@ -7,18 +7,137 @@
 #platform-status { max-width: 35rem; padding: 30px 20px; margin: 15vh auto; font-size: 19px; }
 [data-branded] .hit:before, [data-branded] .a h1:before { content: none; }
 [data-branded] .hib button { background: var(--ui); }
-[data-theme=dark] { color-scheme: dark; --ink: #eaeaf0; --soft: #b6b6c1; --line: #3a3b46; --surface: #24252d; --ui: #7673ef; }
-[data-theme=dark] body, [data-theme=dark] #hi { background: #19191e; }
-[data-theme=dark] .a, [data-theme=dark] .b { background: #19191e; }
-[data-theme=dark] :is(.stage,.bar,#fin,.sum,.snd,.ns button,.f,.md button,.seg,.pr button,.ghost,.bon button) {
-  background: #272831; color: var(--ink); border-color: var(--line);
+
+/* ---------- Цвета: свои в браузере, из темы пользователя в Telegram ---------- */
+:root { --page: #fff; --back: #f4f4f7; --surf: #fff; --field: #fafafb; --ui-text: var(--ui); }
+[data-theme=dark] {
+  color-scheme: dark;
+  --ink: #eaeaf0; --soft: #b6b6c1; --line: #3a3b46; --ui: #6865e6;
+  --page: #19191e; --back: #19191e; --surf: #272831; --field: #202128;
+  --ui-text: color-mix(in srgb, var(--ui) 50%, #fff);
 }
-[data-theme=dark] :is(.seg,.pr,.md,.ns,.fs,.bon,.look) [aria-pressed=true] {
-  background: #35364b; color: #fff; border-color: #9d99dc;
+[data-tg] {
+  --page: var(--tg-theme-bg-color, #fff);
+  --back: var(--tg-theme-secondary-bg-color, #f4f4f7);
+  --surf: var(--tg-theme-section-bg-color, var(--page));
+  --ink: var(--tg-theme-text-color, #202126);
+  --soft: color-mix(in srgb, var(--ink) 68%, var(--surf));
+  --line: color-mix(in srgb, var(--ink) 14%, var(--surf));
+  --field: color-mix(in srgb, var(--ink) 4%, var(--surf));
 }
-[data-theme=dark] :is(input[type=text],.snd textarea) { background: #202128; color: var(--ink); border-color: var(--line); }
-[data-theme=dark] .stick:after { opacity: .14; }
-[data-theme=dark] .f > span:first-child, [data-theme=dark] .chg p { background: #30313b; color: var(--soft); }
-[data-theme=dark] .md small, [data-theme=dark] .f small { color: var(--soft); }
-[data-theme=dark] #fin .inc, [data-theme=dark] #fin .snd label { color: var(--ink); }
+:root { --pick: color-mix(in srgb, var(--ui) 9%, var(--surf)); }
+[data-theme=dark] { --pick: color-mix(in srgb, var(--ui) 26%, var(--surf)); }
+
+body { background: var(--page); color: var(--ink); }
+:is([data-tg], [data-theme=dark]) #hi { background: var(--page); }
+.stage, #fin { background: var(--back); color: var(--ink); }
+.bar { background: color-mix(in srgb, var(--page) 93%, transparent); }
+.snd, .ns button, .f, .md button, .pr button, .ghost, .bon button, .snd button.sec { background: var(--surf); color: var(--ink); }
+.seg { background: color-mix(in srgb, var(--ink) 9%, var(--back)); border-color: var(--line); }
+.seg button { color: var(--soft); }
+.seg [aria-pressed=true] { background: var(--surf); color: var(--ink); }
+input[type=text], .snd textarea { background: var(--field); color: var(--ink); border-color: var(--line); }
+input[type=text]:focus, .snd textarea:focus { background: var(--surf); }
+::placeholder, .hit::before, .a h1::before { color: var(--soft); }
+.bon button, .md small, .f small, .md [aria-pressed=true] small { color: var(--soft); }
+.look .sw { border-color: var(--page); }
+.f > span:first-child { background: color-mix(in srgb, var(--ink) 7%, var(--surf)); color: var(--soft); }
+.ci, .f[aria-pressed=true] > span:first-child { background: var(--pick); color: var(--ui-text); }
+:is(.f, .bon button, .ns button, .md button, .ghost)[aria-pressed=true] { background: var(--pick); border-color: var(--ui); color: var(--ink); }
+.pr [aria-pressed=true] { background: var(--pick); border-color: var(--ui); color: var(--ink); }
+.snd li a, .snd .sm2 a { color: var(--ui-text); }
+[data-theme=dark] .stick::before { opacity: .12; }
+[data-theme=dark] .stick::after { opacity: .05; }
+
+/* ---------- Размеры экрана и безопасные зоны ---------- */
+:root {
+  --app-h: var(--tg-viewport-stable-height, 100vh);
+  --sat: calc(max(env(safe-area-inset-top, 0px), var(--tg-safe-area-inset-top, 0px)) + var(--tg-content-safe-area-inset-top, 0px));
+  --sab: calc(max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px)) + var(--tg-content-safe-area-inset-bottom, 0px));
+  --sal: max(env(safe-area-inset-left, 0px), var(--tg-safe-area-inset-left, 0px));
+  --sar: max(env(safe-area-inset-right, 0px), var(--tg-safe-area-inset-right, 0px));
+  --gut-l: calc(clamp(16px, 3.6vw, 56px) + var(--sal));
+  --gut-r: calc(clamp(16px, 3.6vw, 56px) + var(--sar));
+}
+@supports (height: 100dvh) { :root { --app-h: var(--tg-viewport-stable-height, 100dvh); } }
+html { scroll-padding-block: calc(var(--sat) + 12px) calc(var(--sab) + 90px); }
+body { padding-top: var(--sat); }
+.a { padding-inline: var(--gut-l) var(--gut-r); }
+.b { padding-inline: var(--gut-l) var(--gut-r); }
+.workspace-brand { padding-inline: var(--gut-l) var(--gut-r); }
+.page { min-height: calc(var(--app-h) - var(--sat)); }
+.bar { padding: 10px var(--gut-r) calc(10px + var(--sab)) var(--gut-l); }
+.bar > div { flex: 1 1 0; }
+#hi { padding: var(--sat) 0 var(--sab); }
+#toast { top: calc(14px + var(--sat)); }
+#poster .x { top: calc(16px + var(--sat)); }
+.fw { padding: calc(24px + var(--sat)) var(--gut-r) calc(32px + var(--sab)) var(--gut-l); }
+
+/* ---------- Сетки: число колонок зависит от места, а не от модели телефона ---------- */
+.fs { grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); }
+.f { grid-template-columns: 36px minmax(0, 1fr) 18px; padding: 12px; }
+.f::after { position: static; align-self: start; width: 18px; height: 18px; border-radius: 5px; line-height: 16px; border-color: color-mix(in srgb, var(--ink) 34%, var(--surf)); }
+.f[aria-pressed=true]::after { font-size: 12px; line-height: 16px; }
+.bon button { grid-template-columns: clamp(72px, 22%, 104px) minmax(0, 1fr) 20px; padding: 12px; }
+.bon button::after { position: static; align-self: start; width: 20px; height: 20px; }
+.bon b, .f b, .md b, .chg h4 { overflow-wrap: anywhere; }
+.tgk { text-align: center; }
+
+@media (max-width: 900px) {
+  .page { display: grid; grid-template: "a" auto "s" auto "b" auto / minmax(0, 1fr); min-height: 0; }
+  .b { padding-bottom: 28px; }
+  /* Панель стоит в потоке страницы, поэтому не закрывает последние кнопки */
+  .bar { position: sticky; width: auto; }
+  .ns {
+    display: grid; grid-auto-flow: column; grid-auto-columns: clamp(104px, 29vw, 132px); grid-template-columns: none;
+    margin-inline: calc(-1 * var(--gut-l)) calc(-1 * var(--gut-r)); padding: 3px var(--gut-r) 3px var(--gut-l);
+    scroll-padding-inline: var(--gut-l); scroll-snap-type: x proximity; overscroll-behavior-x: contain; scrollbar-width: none;
+  }
+  .ns button { scroll-snap-align: start; font-size: 13px; }
+  .pr { scrollbar-width: none; overscroll-behavior-x: contain; }
+  .ns::-webkit-scrollbar, .pr::-webkit-scrollbar { display: none; }
+  .look .sw { width: 44px; height: 44px; }
+  .stick { padding: 16px 12px 24px; gap: 14px; }
+  /* Макет телефона целиком помещается над нижней панелью */
+  .ph { width: min(312px, 100%); height: clamp(440px, calc(var(--app-h) - 170px - var(--sab)), 640px); }
+  .seg button { font-size: 14px; }
+  .a > p, .lead { font-size: 15px; }
+  .a label { font-size: 14px; }
+  .f b { font-size: 15px; }
+  .f small, .md small, .bar small { font-size: 13px; }
+  .pr button { font-size: 14px; }
+  .snd textarea, input[type=text] { font-size: 16px; }
+  .snd { padding: 20px 16px; }
+  .two { gap: 16px; }
+  /* Пока открыта клавиатура, панель не занимает место над ней */
+  body:has(input[type=text]:focus) .bar { display: none; }
+}
+@media (max-width: 560px) {
+  .pr { margin-inline: calc(-1 * var(--gut-l)) calc(-1 * var(--gut-r)); padding-inline: var(--gut-l) var(--gut-r); }
+  .snd .row { display: grid; }
+  .snd li .ghost { flex: 1 1 100%; }
+}
+/* Телефон на боку и планшет: выбор бонуса и форма рядом */
+@media (min-width: 700px) and (max-width: 900px) {
+  .fw.wide .two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-height: 480px) and (max-width: 900px) {
+  .hit { gap: 14px; padding-block: 18px; }
+  #hi h1 { font-size: 34px; }
+  .bar { padding-block: 6px calc(6px + var(--sab)); }
+}
+
+/* ---------- Telegram, айфон и Android ---------- */
+[data-tg-back] .ft { display: none; }
+[data-tg-back] .fw { padding-top: calc(16px + var(--sat)); }
+[data-tg] :is(button, .seg, .bar, .ns, h1, h2) { -webkit-user-select: none; user-select: none; }
+/* В Roboto буквы шире и плотнее, чем в шрифте айфона */
+[data-platform=android] :is(h1, h2, .disp, .hero h3) { letter-spacing: -.015em; }
+[data-platform=android] #hi h1 { letter-spacing: -.03em; }
+[data-lite] *, [data-lite] *::before, [data-lite] *::after { animation: none !important; transition: none !important; backdrop-filter: none !important; box-shadow: none !important; }
+[data-lite] .bar { background: var(--page); }
+@media (hover: hover) {
+  :is(.ns button, .f, .bon button, .md button, .ghost):hover { border-color: color-mix(in srgb, var(--ink) 45%, var(--surf)); }
+  :is(.main, .hib button):hover { background: color-mix(in srgb, var(--ui) 86%, #000); }
+}
 @media(prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }

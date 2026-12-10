@@ -1,3 +1,5 @@
+import { connectTelegram, guardClosing, haptic, showScreen } from './telegram.js?v=d53efeb4ba';
+
 /* Куда отправлять сборку */
 const recipient = 'myxagent';
 const INCLUDED=3;
@@ -186,15 +188,15 @@ function side(){const d=D(),R=document.documentElement.style;R.setProperty('--c'
  const few=S.f.length<INCLUDED;$('#price').textContent=few?`Выбрано ${S.f.length} из ${INCLUDED}`:`Выбрано: ${S.f.length}`;$('#count').textContent=few?'Нажмите на функцию, чтобы добавить':'Можно добавить ещё или нажать «Сохранить»';
  $('#sum').innerHTML=`<h2>Что вы получите</h2><ul><li>Приложение внутри Telegram</li><li>Приложение с иконкой на экране айфона, без App Store. На Android тоже работает</li><li>Панель управления для вас</li>${ord().map(k=>`<li><b>${FN[k][0]}</b>: ${FN[k][3]}</li>`).join('')}<li>Запуск и обучение</li></ul><p>Стоимость и срок посчитаем по вашему составу.</p><p class="small">Товары, имена, цены и цифры в телефоне показаны для примера.</p><div class="row"><button class="main finb" data-a="fin">Сохранить</button><button class="ghost pbtn" data-a="poster">Картинка для чата</button><button class="ghost" data-a="reset">Начать заново</button></div>`;document.querySelectorAll('.finb').forEach(b=>b.hidden=few);$('.see').hidden=!few}
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),mix=(a,b,p)=>'#'+hex(a).map((x,i)=>Math.round(x*p+hex(b)[i]*(1-p)).toString(16).padStart(2,'0')).join('');
-function boom(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const c=document.createElement('canvas'),x=c.getContext('2d'),W=c.width=innerWidth,H=c.height=innerHeight,P=[D().p,'#ffffff',mix(D().c,'#ffffff',.5)],a=range(110).map(i=>({x:W/2,y:H*.4,u:(Math.random()-.5)*19,v:-Math.random()*17-3,r:Math.random()*6,s:6+Math.random()*9,c:P[i%3]}));c.className='boom';$('#fin').append(c);let t=0;(function f(){x.clearRect(0,0,W,H);for(const p of a){p.x+=p.u;p.y+=p.v;p.v+=.5;p.u*=.985;p.r+=.12;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()}if(++t<130)requestAnimationFrame(f);else c.remove()})()}
+function boom(){if('lite' in document.documentElement.dataset||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const c=document.createElement('canvas'),x=c.getContext('2d'),W=c.width=innerWidth,H=c.height=innerHeight,P=[D().p,'#ffffff',mix(D().c,'#ffffff',.5)],a=range(110).map(i=>({x:W/2,y:H*.4,u:(Math.random()-.5)*19,v:-Math.random()*17-3,r:Math.random()*6,s:6+Math.random()*9,c:P[i%3]}));c.className='boom';$('#fin').append(c);let t=0;(function f(){x.clearRect(0,0,W,H);for(const p of a){p.x+=p.u;p.y+=p.v;p.v+=.5;p.u*=.985;p.r+=.12;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()}if(++t<130)requestAnimationFrame(f);else c.remove()})()}
 const BA={
 qr:()=>g(3,'<path d="M28 88h64l8 8H20z"/>')+g(4,'<rect x="30" y="6" width="60" height="84" rx="7"/>')+g(3,'<path d="M40 30h15v15H40zM65 30h15v15H65zM40 55h15v15H40z"/>')+g(4,'<path d="M44 34h7v7h-7zM69 34h7v7h-7zM44 59h7v7h-7z"/>')+g(3,'<path d="M46 36h3v3h-3zM71 36h3v3h-3zM46 61h3v3h-3zM62 55h6v6h-6zM74 55h6v6h-6zM68 61h6v6h-6zM62 67h6v4h-6zM74 67h6v4h-6zM58 36h4v6h-4zM58 48h6v4h-6zM70 48h8v4h-8z"/><rect x="40" y="15" width="40" height="7" rx="3"/><rect x="46" y="77" width="28" height="5" rx="2"/>'),
 vid:()=>g(3,'<rect x="35" y="4" width="50" height="92" rx="11"/>')+g(2,'<rect x="40" y="10" width="40" height="80" rx="6"/>')+g(4,'<circle cx="60" cy="50" r="16"/>')+g(3,'<path d="M55 41l14 9-14 9z"/>')+g(4,'<rect x="46" y="78" width="28" height="4" rx="2"/>'),
 spy:()=>g(4,'<path d="M20 14h62a8 8 0 0 1 8 8v30a8 8 0 0 1-8 8H42L26 74V60h-6a8 8 0 0 1-8-8V22a8 8 0 0 1 8-8z"/>')+g(1,'<rect x="24" y="27" width="44" height="6" rx="3"/><rect x="24" y="40" width="30" height="6" rx="3"/>')+g(3,'<path d="M89 76l6-6 17 17-6 6z"/><circle cx="78" cy="58" r="22"/>')+g(2,'<circle cx="78" cy="58" r="15"/>'),
 stk:()=>g(4,'<path d="M24 10h50a12 12 0 0 1 12 12v32L62 78H24a12 12 0 0 1-12-12V22a12 12 0 0 1 12-12z"/>')+g(1,'<path d="M86 54L62 78V64a10 10 0 0 1 10-10z"/>')+g(3,'<circle cx="36" cy="36" r="4"/><circle cx="60" cy="36" r="4"/><path d="M32 47h32a16 14 0 0 1-32 0z"/>')+g(2,'<path d="M96 56l5 11 12 1-9 8 3 12-11-6-10 6 2-12-9-8 12-1z"/>')};
 function finView(){const n=`«${esc(bare())}»`,back=(a,t)=>`<div class="ft"><button class="ghost" data-a="${a}">${t}</button></div>`,F=$('#fin');
- if(S.step===1)F.innerHTML=`<div class="fw sumv">${back('fx','Назад к выбору')}<h2>Вот что вы собрали</h2><section class="snd"><label for="firm" style="margin:0">Название компании<input id="firm" type="text" maxlength="28" autocomplete="off" placeholder="Как вас знают клиенты" value="${esc(S.name)}"></label><h3>Что изменится в работе</h3><div class="chg">${ord().map(k=>`<article><span class="ci">${ic(k)}</span><h4>${FN[k][0]}</h4><div><p class="nw"><small>Сейчас</small>${SUM[k][0]}</p><p class="wl"><small>С приложением</small>${SUM[k][1]}</p></div></article>`).join('')}</div><h3>Что ещё входит</h3><ul class="inc"><li>Иконка приложения на телефоне, без App Store</li><li>То же приложение внутри Telegram</li><li>Панель, где вы сами меняете цены, товары и тексты</li><li>Запуск и обучение: покажем вам и сотрудникам, как пользоваться</li></ul><label for="wish">Что ещё должно уметь приложение?<textarea id="wish" maxlength="300" rows="3" placeholder="Напишите своими словами">${esc(S.wish)}</textarea></label><button class="main tgk" data-a="next">Всё верно, дальше</button></section></div>`;
- if(S.step===2)F.innerHTML=`<div class="fw wide">${back('prev','Назад')}<h2>Выберите бонус</h2><p>Бонус добавится в текст сборки.</p><div class="two"><div class="bon" role="group" aria-label="Бонус">${Object.entries(BON).map(([k,x])=>`<button data-a="gift" data-v="${k}" aria-pressed="${S.gift===k}"><svg viewBox="0 0 120 100" aria-hidden="true">${BA[k]()}</svg><span><b>${x[0]}</b>${x[1]}</span></button>`).join('')}</div><section class="snd"><h3 class="h0">Сборка для ${n}</h3><label for="who">Как вас зовут?<input id="who" type="text" maxlength="40" autocomplete="off" value="${esc(S.who)}"></label><label for="tel">Как с вами связаться?<input id="tel" type="text" maxlength="60" autocomplete="off" placeholder="Телефон или Telegram" value="${esc(S.tel)}"></label><a class="main tgk" id="s-tg" target="_blank" rel="noopener" data-a="tgsend">Отправить в Telegram</a><button class="tgk sec" data-a="tgcopy">Скопировать текст</button>${inTg?'':'<button class="tgk sec" data-a="file">Скачать .txt</button>'}</section></div></div>`;
+ if(S.step===1)F.innerHTML=`<div class="fw sumv">${back('fx','Назад к выбору')}<h2>Вот что вы собрали</h2><section class="snd"><label for="firm" style="margin:0">Название компании<input id="firm" type="text" maxlength="28" autocomplete="organization" enterkeyhint="done" placeholder="Как вас знают клиенты" value="${esc(S.name)}"></label><h3>Что изменится в работе</h3><div class="chg">${ord().map(k=>`<article><span class="ci">${ic(k)}</span><h4>${FN[k][0]}</h4><div><p class="nw"><small>Сейчас</small>${SUM[k][0]}</p><p class="wl"><small>С приложением</small>${SUM[k][1]}</p></div></article>`).join('')}</div><h3>Что ещё входит</h3><ul class="inc"><li>Иконка приложения на телефоне, без App Store</li><li>То же приложение внутри Telegram</li><li>Панель, где вы сами меняете цены, товары и тексты</li><li>Запуск и обучение: покажем вам и сотрудникам, как пользоваться</li></ul><label for="wish">Что ещё должно уметь приложение?<textarea id="wish" maxlength="300" rows="3" placeholder="Напишите своими словами">${esc(S.wish)}</textarea></label><button class="main tgk" data-a="next">Всё верно, дальше</button></section></div>`;
+ if(S.step===2)F.innerHTML=`<div class="fw wide">${back('prev','Назад')}<h2>Выберите бонус</h2><p>Бонус добавится в текст сборки.</p><div class="two"><div class="bon" role="group" aria-label="Бонус">${Object.entries(BON).map(([k,x])=>`<button data-a="gift" data-v="${k}" aria-pressed="${S.gift===k}"><svg viewBox="0 0 120 100" aria-hidden="true">${BA[k]()}</svg><span><b>${x[0]}</b>${x[1]}</span></button>`).join('')}</div><section class="snd"><h3 class="h0">Сборка для ${n}</h3><label for="who">Как вас зовут?<input id="who" type="text" maxlength="40" autocomplete="name" enterkeyhint="done" value="${esc(S.who)}"></label><label for="tel">Как с вами связаться?<input id="tel" type="text" enterkeyhint="done" maxlength="60" autocomplete="off" placeholder="Телефон или Telegram" value="${esc(S.tel)}"></label><a class="main tgk" id="s-tg" target="_blank" rel="noopener" data-a="tgsend">Отправить в Telegram</a><button class="tgk sec" data-a="tgcopy">Скопировать текст</button>${inTg?'':'<button class="tgk sec" data-a="file">Скачать .txt</button>'}</section></div></div>`;
  if(S.step===3){
    const sent=S.by==='tg';
    F.innerHTML=`<div class="fw">${back('prev','Назад')}<h2>${sent?'Отправьте текст в чате':'Текст сохранён в файл'}</h2><section class="snd"><p>${sent?'Подтвердите отправку в Telegram. Если поле пустое, скопируйте текст и вставьте его в чат.':'Сборку можно отправить в Telegram или скопировать.'}</p><div class="row"><a class="ghost lk" id="s-tg" target="_blank" rel="noopener">Открыть чат</a><button class="ghost" data-a="tgcopy">Скопировать текст</button></div></section></div>`;
@@ -212,26 +214,20 @@ let inTg=false;
 function tgInit(webApp) {
  if (!webApp) return;
  inTg=true;
- const applyTheme=()=>{
-   document.documentElement.dataset.theme=webApp.colorScheme==='dark'?'dark':'light';
-   const background=webApp.colorScheme==='dark'?'#19191e':'#f8f8fa';
-   if(webApp.isVersionAtLeast('6.9')){webApp.setHeaderColor(background);webApp.setBackgroundColor(background)}
- };
- applyTheme();
- webApp.onEvent('themeChanged',applyTheme);
- webApp.ready();
- webApp.expand();
- if(webApp.isVersionAtLeast('7.7'))webApp.disableVerticalSwipes();
+ connectTelegram(webApp,goBack);
 }
+function goBack(){if(!$('#poster').hidden)A.px();else if(!$('#fin').hidden)S.step>1?A.prev():A.fx();syncScreen()}
+function syncScreen(){showScreen(!$('#fin').hidden||!$('#poster').hidden)}
+const PICK=new Set(['niche','color','dark','fn','mode','prob','gift','view']),MAIN=new Set(['hi','fin','see']);
 function links(){if($('#s-tg'))$('#s-tg').href=tgUrl()}
-function go(n){S.step=n;finView();$('#fin').scrollTop=0;if(n===2)boom()}
+function go(n){S.step=n;finView();syncScreen();$('#fin').scrollTop=0;if(n===2)boom()}
 async function clip(t,msg){let ok=true;try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();ok=document.execCommand('copy');a.remove()}toast(ok?msg:'Не удалось скопировать')}
 const pair=v=>v.split(',').map(Number),up=(k,v)=>{S[k]=v;phone(1)};
 const A={
  hi(){const h=$('#hi');$('.page').inert=$('.bar').inert=false;document.body.style.overflow='';scrollTo(0,0);h.classList.add('go');h.inert=true;setTimeout(()=>h.hidden=true,700);if(matchMedia('(min-width:901px)').matches)$('#name').focus({preventScroll:true})},
  paid(){up('paid',!S.paid)},ask(v){S.chat=[...S.chat,+v].slice(-3);phone();const b=$('#scr .bd');b.scrollTop=b.scrollHeight},when(v){up('when',v)},merged(){up('merged',!S.merged)},al(v){S.al[v]=1;phone(1)},alr(){up('al',[0,0,0])},ap(v){const[i,y]=pair(v);S.ap[i]=y?'Одобрено':'Отклонено';phone(1)},ch(v){S.ch[v]=S.ch[v]?0:1;phone(1)},fp(v){up('fp',v)},doc(v){up('doc',+v)},db(v){S.db[v]=1;phone(1)},les(){up('les',S.les<4?S.les+1:0)},sy(v){S.sy[v]=S.sy[v]?0:1;phone(1)},work(){up('work',!S.work)},
  fin(){if(S.f.length<INCLUDED)return toast('Выберите функции. Минимум: '+INCLUDED);$('#fin').hidden=false;document.body.style.overflow='hidden';go(1)},fx(){$('#fin').hidden=true;document.body.style.overflow='';all()},
- next(){if(!bare()){toast('Напишите название компании');return $('#firm').focus()}go(2)},prev(){go(S.step-1)},gift(v){S.gift=S.gift===v?'':v;document.querySelectorAll('.bon button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.gift));links()},
+ next(){if(!bare()){haptic('error');toast('Напишите название компании');return $('#firm').focus()}haptic('tap');go(2)},prev(){go(S.step-1)},gift(v){S.gift=S.gift===v?'':v;document.querySelectorAll('.bon button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.gift));links()},
  mode(v){S.mode=v;S.prob=0;side();$('.pr').scrollLeft=0},prob(v){S.prob=+v;side()},
  niche(v){Object.assign(S,demo(),{n:v,c:null,tab:'home'});all()},color(v){S.c=v===''?null:+v;all()},dark(){S.dark=!S.dark;S.view='app';all()},
  fn(v){if(S.f.includes(v))S.f=S.f.filter(x=>x!==v);else{S.f.push(v);S.tab=v;S.view='app'}all();$(`.f[data-v=${v}]`)?.focus({preventScroll:true})},
@@ -241,10 +237,10 @@ const A={
  sent(v){toast(v)},pic(){up('pic',!S.pic)},psend(){if(!S.pic)return toast('Сначала добавьте фото');S.pic=false;phone();toast('Так владелец получит заявку с фото')},step(){up('step',(S.step+1)%D().tr.length)},cert(v){up('cert',+v)},pts(){up('pts',S.pts+150)},
  rem(v){S.rem[v]=!S.rem[v];phone(1)},visit(){const n=+D().ps.match(/\d+/)[0],l=Math.min(S.left,n);up('left',l?l-1:n)},fr(){up('fr',S.fr+1)},vip(v){up('vip',v==='1')},star(v){up('star',+v)},rsend(){if(!S.star)return toast('Поставьте оценку');S.star=0;phone();toast('Так владелец получит отзыв')},
  stock(v){const[i,d]=pair(v);S.stock[i]=Math.max(0,S.stock[i]+d);phone(1)},task(v){S.done[v]=!S.done[v];phone(1)},old(v){up('old',v==='1')},sh(v){const[i,j]=pair(v);S.sh[i][j]=S.sh[i][j]?0:1;phone(1)},
- see(){$('#stage').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},reset(){fresh();$('#name').value='';all();scrollTo(0,0)},
+ see(){$('#stage').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},reset(){fresh();guardClosing(false);$('#name').value='';all();scrollTo(0,0)},
 
  poster(){const p=$('#poster');p.innerHTML=`<button class="ghost x" style="color:var(--ink)" data-a="px">Закрыть</button><div class="pw"><div class="prop" style="z-index:-1">${art(S.n)}</div><div class="tx"><h2>${esc(nm())}</h2><p>Своё приложение на айфоне и в Telegram</p><p style="font-size:15px">Это макет. Функции выбираете вы.</p></div><div class="ph"><div class="scr">${home()}</div></div><div class="ph"><div class="scr">${tgv()}</div></div></div>`;p.querySelectorAll('.pw button').forEach(b=>{b.removeAttribute('data-a');b.tabIndex=-1});p.hidden=false;document.body.style.overflow='hidden';p.querySelector('.x').focus()},px(){$('#poster').hidden=true;document.body.style.overflow=''},
- tgsend(){if(S.step!==2)return;S.by='tg';setTimeout(()=>go(3),400)},
+ tgsend(){if(S.step!==2)return;haptic('success');guardClosing(false);S.by='tg';setTimeout(()=>go(3),400)},
  tgcopy(){void clip(text(),'Текст скопирован')},
  file(){
    const link=document.createElement('a');
@@ -253,14 +249,16 @@ const A={
    link.download=fname();
    link.click();
    setTimeout(()=>URL.revokeObjectURL(url),5000);
+   guardClosing(false);
    S.by='file';
    go(3);
  }
 
 };
-document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a]?.(b.dataset.v)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;if(PICK.has(a))haptic('select');else if(MAIN.has(a))haptic('tap');A[a]?.(b.dataset.v);if(a==='fn'||a==='gift')guardClosing(Boolean(S.f.length||S.gift));syncScreen()});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.target.matches('input[type=text]'))e.target.blur()});
 document.addEventListener('click',e=>{if(inTg&&e.target.closest('#s-tg')&&typeof window.Telegram?.WebApp?.openTelegramLink==='function'){Telegram.WebApp.openTelegramLink(tgUrl());e.preventDefault()}},true);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#poster').hidden)A.px();else if(!$('#fin').hidden)A.fx()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')goBack()});
 document.addEventListener('input',e=>{const t=e.target,v=+t.value;if(t.id==='name'){S.name=t.value;phone(1)}if(t.id==='firm'){S.name=t.value;$('#name').value=t.value}if(t.id==='wish')S.wish=t.value;if(t.id==='who'){S.who=t.value;links()}if(t.id==='tel'){S.tel=t.value;links()}if(t.id==='rng'){S.calc=v;$('#rv').textContent=v;$('#rs').textContent=rub(v*D().ca[1])}if(t.id==='bar'){S.ba=v;$('#nw').style.clipPath=`inset(0 0 0 ${v}%)`}if(t.id==='pct'){S.pct=v;$('#pv').textContent=v;document.querySelectorAll('[data-rev]').forEach(b=>b.textContent=rub(b.dataset.rev*v/100))}});
 
 async function loadTelegram() {
