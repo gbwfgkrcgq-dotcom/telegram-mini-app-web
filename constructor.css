@@ -479,3 +479,8 @@ input[type=range] { accent-color: var(--ac, var(--c)); }
 .cb svg { right: -10px; bottom: 4px; width: 46%; opacity: .95; }
 .stick > .prop { display: none; }
 @media (min-width: 901px) { .hr > svg { width: 43%; } }
+
+/* Возврат к выбору рядом с главной кнопкой, под большим пальцем */
+.go.two2 { display: flex; gap: 8px; }
+.two2 .edit { flex: none; display: flex; align-items: center; gap: 4px; padding: 0 16px 0 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--surf); color: var(--ink); font-size: 16px; font-weight: 600; }
+.two2 .main { flex: 1; min-width: 0; padding-inline: 8px; }
