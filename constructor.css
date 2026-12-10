@@ -211,7 +211,7 @@ body { padding-top: var(--sat); }
   padding: 10px var(--gut-r) calc(10px + var(--sab)) var(--gut-l); background: var(--back); border-top: 1px solid var(--line);
 }
 .go .main { display: grid; place-items: center; width: min(100%, 460px); min-height: 52px; font-size: 17px; text-decoration: none; }
-.go .ghost { display: grid; place-items: center; width: min(100%, 460px); text-decoration: none; font-size: 15px; }
+.go .ghost { border-color: var(--ui); color: var(--ui-text); display: grid; place-items: center; width: min(100%, 460px); text-decoration: none; font-size: 15px; }
 .go small { color: var(--soft); font-size: 13px; }
 a.main.lk { display: grid; place-items: center; text-decoration: none; }
 @media (max-width: 900px) {
