@@ -122,7 +122,6 @@ body { padding-top: var(--sat); }
 .try .ph { text-align: left; height: clamp(440px, calc(var(--app-h) - 110px), 640px); }
 @media (max-width: 900px) {
   .res { grid-template-columns: minmax(0, 1fr); gap: 24px; margin-top: 16px; }
-  .try { order: 0; position: static; }
 }
 
 /* ---------- Приветствие ---------- */
@@ -177,17 +176,17 @@ body { padding-top: var(--sat); }
 .cats em { position: absolute; top: -5px; right: -4px; min-width: 20px; height: 20px; padding: 0 5px; border: 2px solid var(--page); border-radius: 10px; background: var(--ui); color: #fff; font: 700 11px/16px sans-serif; text-align: center; }
 #cat h2 { margin: 8px 0 10px; font-size: 17px; }
 .ts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.t {
+.ts .t {
   position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: center; gap: 2px 8px; min-height: 74px; padding: 10px 28px 10px 10px;
   border: 1px solid var(--line); border-radius: 14px; background: var(--surf); color: var(--ink); text-align: left; transition: opacity .2s, background-color .2s, border-color .2s;
 }
-.t .ti { grid-row: span 2; align-self: center; color: var(--soft); }
-.t b { font-size: 14px; line-height: 1.2; align-self: end; }
-.t small { color: var(--soft); font-size: 12px; line-height: 1.25; }
-.t i { position: absolute; top: 7px; right: 8px; font: 600 14px/1 sans-serif; color: var(--soft); }
-.t.on { background: var(--pick); border-color: color-mix(in srgb, var(--ui) 55%, var(--surf)); }
-.t.on .ti { color: var(--ui-text); }
-.t.on i { color: var(--ui-text); }
+.ts .t .ti { grid-row: span 2; align-self: center; color: var(--soft); }
+.ts .t b { font-size: 14px; line-height: 1.2; align-self: end; }
+.ts .t small { color: var(--soft); font-size: 12px; line-height: 1.25; }
+.ts .t i { position: absolute; top: 7px; right: 8px; font: 600 14px/1 sans-serif; color: var(--soft); }
+.ts .t.on { background: var(--pick); border-color: color-mix(in srgb, var(--ui) 55%, var(--surf)); }
+.ts .t.on .ti { color: var(--ui-text); }
+.ts .t.on i { color: var(--ui-text); }
 .free { margin: 0 0 12px; font-size: 14px; color: var(--soft); }
 .ph { position: relative; }
 #ntf {
@@ -199,7 +198,7 @@ body { padding-top: var(--sat); }
 .sum { margin-top: 20px; padding-top: 16px; }
 .sum .row { margin-top: 12px; }
 .bar .main { width: 100%; min-height: 50px; font-size: 17px; }
-#big { display: none; }
+#card { display: none; }
 .sumv { padding-bottom: 24px; text-align: left; }
 .sumv > h2 { text-align: center; }
 .gh { font-size: 19px; margin-bottom: 10px; }
@@ -229,27 +228,6 @@ a.main.lk { display: grid; place-items: center; text-decoration: none; }
   .bon img { width: 56px; height: 56px; }
   .bon b { font-size: 13px; letter-spacing: -.01em; }
   .b { padding-top: 20px; }
-  .stick { padding-block: 14px; gap: 10px; }
-  #big { display: block; position: relative; z-index: 2; }
-  /* Верх телефона видно сразу, остальное по кнопке */
-  :root:not([data-big]) .seg { display: none; }
-  :root:not([data-big]) :is(.stick, .try) .ph {
-    height: 560px; margin-bottom: calc(var(--peek) - 560px); clip-path: inset(-20px -20px calc(560px - var(--peek)) -20px);
-  }
-  :root:not([data-big]) #big { margin-top: -32px; box-shadow: 0 2px 12px #0003; }
-  .stick { --peek: 236px; }
-  /* В свёрнутом телефоне на главной видно все функции: нажал на плитку и сразу видишь разницу */
-  :root:not([data-big]) .stick .hero { position: relative; min-height: 44px; background: var(--c); color: #fff; }
-  :root:not([data-big]) .stick .hero :is(h3, p) { position: relative; z-index: 1; padding-inline: 14px 34%; }
-  :root:not([data-big]) .stick .hero h3 { font-size: 18px; }
-  :root:not([data-big]) .stick .hero p { display: none; }
-  :root:not([data-big]) .stick .hero svg { position: absolute; right: 0; top: 0; width: 36%; height: 100%; margin: 0; }
-  :root:not([data-big]) .stick .tl { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 8px 12px 0; }
-  :root:not([data-big]) .stick .tl button { grid-column: auto; min-height: 54px; min-width: 0; padding: 7px 6px; gap: 4px; font-size: 10.5px; letter-spacing: -.02em; overflow-wrap: anywhere; }
-  :root:not([data-big]) .stick .tl .i { width: 18px; height: 18px; }
-  :root:not([data-big]) .stick .cap { padding: 7px 14px 0; font-size: 11px; }
-  :root:not([data-big]) .stick .tl ~ .cap + .tl { padding-top: 4px; }
-  .try { --peek: clamp(200px, calc(var(--app-h) - 530px), 420px); gap: 10px; }
   .sumv.fw { padding-top: calc(14px + var(--sat)); }
   .res { gap: 16px; margin-top: 10px; }
 }
@@ -269,33 +247,55 @@ a.main.lk { display: grid; place-items: center; text-decoration: none; }
 @media(prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
 
 /* Узкие и низкие телефоны: слова целиком, первый ряд плиток виден сразу */
-@media (max-width: 899px) {
-  :root:not([data-big]) .stick .tl button { padding-inline: 5px; font-size: 10px; letter-spacing: -.035em; }
-}
 @media (max-width: 379px) {
-  .t { padding: 10px 20px 10px 8px; column-gap: 6px; }
-  .t b { font-size: 13px; letter-spacing: -.01em; }
-  .t i { top: 6px; right: 6px; }
+  .ts .t { padding: 10px 20px 10px 8px; column-gap: 6px; }
+  .ts .t b { font-size: 13px; letter-spacing: -.01em; }
+  .ts .t i { top: 6px; right: 6px; }
 }
-@media (max-width: 899px) and (max-height: 720px) {
-  .stick { --peek: 205px; }
-}
-
 /* Последний шаг: одно действие, запасной путь не спорит с главным */
 .last { display: grid; gap: 14px; text-align: center; }
 .last p { margin: 0; font-size: 17px; }
 .last .txt { min-height: 44px; border: 0; background: none; color: var(--soft); font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
 
 /* Категории и первые плитки должны быть видны без прокрутки */
-@media (max-width: 899px) {
+@media (max-width: 900px) {
   :root:not([data-pick]) .a { padding-top: 14px; padding-bottom: 10px; }
   :root:not([data-pick]) .page .b { padding-top: 10px; }
-  .page .stage { margin-top: 4px; }
   .cats { gap: 7px; }
   .cats button { gap: 5px; padding-inline: 6px 4px; font-size: 12px; letter-spacing: -.02em; }
   .cats .i { width: 18px; height: 18px; }
   #cat h2 { margin: 4px 0 8px; }
 }
-@media (max-width: 899px) and (max-height: 720px) {
-  .stick { padding-top: 10px; --peek: 200px; }
+
+/* ---------- На телефоне: карточка, которая открывается на весь экран ---------- */
+@media (max-width: 900px) {
+  .page .stage { position: relative; z-index: 4; margin: 0; border: 0; background: none; }
+  .stick { display: block; padding: 2px var(--gut-r) 6px var(--gut-l); overflow: visible; }
+  .stick::before, .stick::after { content: none; }
+  .stick > :is(.prop, .seg, .ph) { display: none; }
+  #card {
+    position: relative; display: block; width: 100%; max-width: 560px; margin: auto; padding: 14px; border: 0; border-radius: 20px;
+    background: var(--c); color: #fff; text-align: left;
+  }
+  #card > svg { position: absolute; top: 0; right: 0; width: 46%; height: 56px; border-radius: 0 20px 0 0; }
+  #card b { position: relative; display: block; max-width: 56%; min-height: 28px; font-size: 19px; line-height: 1.15; letter-spacing: -.02em; overflow-wrap: anywhere; }
+  .ics { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-top: 16px; }
+  .ics i { display: grid; place-items: center; height: 36px; border-radius: 11px; background: #fff; color: var(--c); font: 700 14px/1 sans-serif; }
+  .ics .i { width: 20px; height: 20px; }
+  .ics .no { background: #ffffff1f; }
+  .page.in #card { animation: pop .6s cubic-bezier(.2, 1.15, .4, 1) backwards; }
+}
+/* Приложение клиента в настоящем размере: без рамки, часов и батарейки */
+.lv { display: flex; flex-direction: column; height: 100%; padding-top: var(--sat); }
+.lv .ft { flex: none; margin: 0; padding: 8px var(--gut-r) 8px var(--gut-l); }
+.live { flex: 1; min-height: 0; }
+.live .seg, .live :is(.isl, .st), .live .hd:not(:has(.t)) { display: none; }
+.live .ph { width: 100%; max-width: none; height: 100%; padding: 0; border-radius: 0; background: none; box-shadow: none; text-align: left; }
+.live .scr { border-radius: 0; font-size: 15px; }
+.live .hd .t { padding-top: 8px; }
+.live #ntf { top: 10px; }
+.live .hero svg { display: block; height: clamp(96px, 20vh, 170px); }
+@media (max-width: 900px) {
+  #fin:has(> .go) { display: flex; flex-direction: column; }
+  #fin > .sumv { flex: 1 0 auto; width: 100%; }
 }
