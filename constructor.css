@@ -469,7 +469,7 @@ input[type=range] { accent-color: var(--ac, var(--c)); }
 [data-pale] .gl { mix-blend-mode: normal; }
 
 /* Предметная съёмка: тёплый фон плиток и мягкий свет за предметом, чтобы тёмное не терялось на тёмном */
-.ns svg { background: linear-gradient(#efe8de, #cdbfae); }
+.ns svg { background: linear-gradient(#f6f3ee, #d9d3ca); }
 .hr::before, #card::before { content: ''; position: absolute; right: 0; bottom: 0; width: 62%; height: 100%; border-radius: inherit; background: radial-gradient(closest-side at 60% 60%, #fff5, #fff0); pointer-events: none; }
 #card::before { top: 0; bottom: auto; height: 78px; background: radial-gradient(closest-side at 70% 50%, #fff4, #fff0); }
 @media (max-width: 900px) { #card > svg { top: 4px; right: 8px; height: 66px; border-radius: 0; } }
