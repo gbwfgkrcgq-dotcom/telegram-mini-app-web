@@ -127,6 +127,24 @@ body { padding-top: var(--sat); }
   .bar { padding-block: 6px calc(6px + var(--sab)); }
 }
 
+/* ---------- Ряды, которые листаются вбок: край тает, стрелка показывает, что есть ещё ---------- */
+.hs { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; --fl: 0px; --fr: 0px; }
+.hs > * { grid-area: 1 / 1; }
+.hs.hp { margin-top: 12px; }
+.hs .pr { margin-top: 0; }
+.hs[data-l] { --fl: 76px; }
+.hs[data-r] { --fr: 76px; }
+.hs:is([data-l], [data-r]) > :first-child {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fl), #000 calc(100% - var(--fr)), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 var(--fl), #000 calc(100% - var(--fr)), transparent);
+}
+.ar {
+  z-index: 1; display: grid; place-items: center; width: 44px; height: 44px; padding: 0 0 4px; border: 0; border-radius: 50%;
+  background: var(--ui); color: #fff; font-size: 28px; line-height: 1; box-shadow: 0 3px 12px #0004;
+}
+.arl { justify-self: start; margin-left: -6px; }
+.arr { justify-self: end; margin-right: -6px; }
+
 /* ---------- Живой телефон на странице итога ---------- */
 .fw.sumv { max-width: 1120px; }
 .res { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 32px; align-items: start; margin-top: 24px; }
