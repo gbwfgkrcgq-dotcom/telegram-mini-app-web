@@ -282,6 +282,18 @@ async function loadTelegram() {
  });
  return window.Telegram?.WebApp||null;
 }
+/* Telegram хранит старую страницу. Сверяем номер версии с сайтом и, пока человек на первом экране, открываем свежую */
+async function refreshIfOld() {
+ const build=html=>html.match(/<meta name="build" content="([^"]+)"/)?.[1];
+ const response=await fetch('./index.html',{cache:'no-store',signal:AbortSignal.timeout(8000)});
+ const latest=response.ok&&build(await response.text());
+ const current=$('meta[name=build]')?.content;
+ if(!latest||latest===current||new URLSearchParams(location.search).get('u')===latest||$('#hi').classList.contains('go'))return;
+ const url=new URL(location.href);
+ url.searchParams.set('u',latest);
+ location.replace(url);
+}
+refreshIfOld().catch(()=>{});
 async function initialize() {
  const webApp=await loadTelegram();
  tgInit(webApp);
