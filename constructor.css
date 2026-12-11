@@ -494,6 +494,10 @@ input[type=range] { accent-color: var(--ac, var(--c)); }
 .qh.done span { opacity: 1; }
 .qh.done canvas { opacity: 0; }
 .qh.out { opacity: 0; transform: scale(.94); }
+.qh.wait { visibility: hidden; animation: none; }
+.qd { position: absolute; z-index: 39; border-radius: 22px; pointer-events: none; box-shadow: 0 0 0 200vmax #050b08a6; animation: qdIn .4s ease-out; transition: opacity .3s; }
+.qd.out { opacity: 0; }
+@keyframes qdIn { from { box-shadow: 0 0 0 200vmax #050b0800; } }
 @keyframes qhIn { from { opacity: 0; transform: scale(.85); } }
 
 /* Экран сборки */
@@ -517,3 +521,5 @@ input[type=range] { accent-color: var(--ac, var(--c)); }
 .mkn { margin-top: 16px; color: var(--soft); font-size: 13px; text-align: center; }
 @keyframes mkIn { from { opacity: 0; transform: translateY(14px); } }
 @keyframes mkOk { from { opacity: 0; transform: scale(.3); } }
+
+.fw .snd .sm { margin-top: 6px; color: var(--soft); font-size: 14px; }

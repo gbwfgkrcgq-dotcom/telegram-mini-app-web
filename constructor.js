@@ -2,7 +2,7 @@ import { connectTelegram, guardClosing, haptic, showScreen } from './telegram.js
 import { decodeClient } from './link.js?v=720b5bbd7d';
 import { loadMotion, playMotion } from './motion.js?v=a3036e3f88';
 import { playSplash } from './splash.js?v=6931879ad9';
-import { dismiss, hint, qrSvg } from './hint.js?v=8b65355d48';
+import { dismiss, hint, qrSvg } from './hint.js?v=2ba3a6a020';
 
 /* Куда отправлять сборку */
 const recipient = 'myxagent';
@@ -280,7 +280,7 @@ function finView(){movePhone($('.stick'));const back=(a,t)=>`<div class="ft"><bu
  if(S.page===0)F.innerHTML=`<div class="lv"><section class="live" id="try" aria-label="Ваше приложение"></section><div class="go two2"><button class="edit" data-a="fx">${ic('back')}Изменить</button><button class="main" data-a="next">Забрать подарок</button></div></div>`;
  if(S.page===1)F.innerHTML=`<div class="fw sumv">${back('back','Назад')}${demo?'':giftArt}<h2>${demo?'Ваше приложение готово':'Выберите подарок'}</h2><div class="res">${demo?'<section class="try" id="try" aria-label="Ваше приложение"></section>':''}<div>${demo?'<h3 class="gh">Выберите подарок</h3>':''}<p class="free">Бесплатно, ни к чему не обязывает. Пришлём за 2 рабочих дня.</p><div class="bon" role="group" aria-label="Подарок">${Object.entries(BON).map(([k,x])=>`<button data-a="gift" data-v="${k}" aria-pressed="${S.gift===k}"><img src="./img/gift-${k}.${k==='spy'?'svg':'jpg'}" alt="" width="64" height="64"><span><b>${x[0]}</b><small>${x[1]}</small></span><i aria-hidden="true"></i></button>`).join('')}</div>${S.f.length?`<details class="det"><summary>Что изменится в работе и что входит</summary><div class="chg">${ord().map(k=>`<article><span class="ci">${ic(k)}</span><h4>${FN[k][0]}</h4><div><p class="nw"><small>Сейчас</small>${SUM[k][0]}</p><p class="wl"><small>С приложением</small>${SUM[k][1]}</p></div></article>`).join('')}</div><ul class="inc"><li>Иконка приложения на телефоне, без App Store</li><li>То же приложение внутри Telegram</li><li>Панель, где вы сами меняете цены, товары и тексты</li><li>Запуск и обучение: покажем вам и сотрудникам, как пользоваться</li></ul></details>`:''}</div></div></div><div class="go">${leadOn()?`<button class="main" data-a="give" data-v="price">Подарок + узнать цену и срок</button><button class="ghost" data-a="give" data-v="gift">Забрать только подарок</button><small>Сборку и ваш Telegram увидит менеджер QR-кот</small>`:`<a class="main" data-send="price" target="_blank" rel="noopener">Подарок + узнать цену и срок</a><a class="ghost" data-send="gift" target="_blank" rel="noopener">Забрать только подарок</a><small>Откроется чат с готовым сообщением</small>`}</div>`;
  if(S.page===2)F.innerHTML=`<div class="fw">${back('back','Назад')}${giftArt}<h2>Остался один шаг</h2><section class="snd last"><p>Откройте чат и нажмите «Отправить». Сообщение уже написано.</p><a class="main lk" data-send="again" target="_blank" rel="noopener">Открыть чат</a><button class="txt" data-a="tgcopy">Чат пустой? Скопировать текст</button></section></div>`;
- if(S.page===3)F.innerHTML=`<div class="fw">${giftArt}<h2>Готово!</h2><section class="snd last"><p>Илья напишет вам ${soon()} в Telegram. Подарок «${BON[S.gift][0]}» пришлём за 2 рабочих дня.</p><button class="main lk" data-a="bye">Закрыть</button><button class="txt" data-a="dm">Написать Илье самому</button></section></div>`;
+ if(S.page===3)F.innerHTML=`<div class="fw">${giftArt}<h2>Готово!</h2><section class="snd last"><p>Ждём от вас комментарии и пожелания, если будут.</p><p class="sm">Подарок «${BON[S.gift][0]}» пришлём за 2 рабочих дня.</p><button class="main lk" data-a="bye">Закрыть</button><button class="txt" data-a="dm">Написать пожелание</button></section></div>`;
  placePhone();links();void playMotion(F)}
 const all=()=>{side();phone()};
 function toast(t){$('#toast').textContent=t;$('#toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('#toast').hidden=true,2400)}
@@ -358,15 +358,14 @@ function chat(how,e){const url=tgUrl();
 const leadOn=()=>Boolean(LEAD_URL&&inTg&&window.Telegram?.WebApp?.initData);
 async function lead(kind,more={}){if(!leadOn())return false;const c=new AbortController(),t=setTimeout(()=>c.abort(),9000);
  try{const r=await fetch(LEAD_URL,{method:'POST',body:JSON.stringify({initData:Telegram.WebApp.initData,kind,items:text().split('\n').slice(2).join('\n'),gift:BON[S.gift][0],price:S.price,...more}),signal:c.signal,keepalive:kind==='built'});return r.ok}catch{return false}finally{clearTimeout(t)}}
-const soon=()=>{const h=new Date().getHours();return h<8?'сегодня утром':h<19?'сегодня':'завтра утром'};
 const many=n=>n%10===1&&n%100!==11?'функция':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?'функции':'функций';
 /* Экран сборки: каждая выбранная функция встаёт на место с галочкой и одной строкой пользы. Нажатие пропускает */
-function assemble(done){dismiss();const list=ord().slice(0,3),more=S.f.length-list.length,el=document.createElement('div');
+function assemble(done){dismiss();const list=ord().slice(0,S.f.length>5?4:5),more=S.f.length-list.length,el=document.createElement('div');
  el.className='mk';el.setAttribute('role','status');
  el.innerHTML=`<div class="mkw"><div class="mkq">${qrSvg('currentColor')}</div><h2>Собираем ваше приложение</h2><div class="mkb"><i></i></div><ul>${list.map(k=>`<li><span class="ci">${ic(k)}</span><span><b>${FN[k][0]}</b><small>${FN[k][1]}</small></span><em>${ic('ok')}</em></li>`).join('')}${more?`<li><span class="ci">+${more}</span><span><b>Ещё ${more} ${many(more)}</b><small>Тоже на месте</small></span><em>${ic('ok')}</em></li>`:''}</ul>${leadOn()?'<p class="mkn">Сборку увидит менеджер QR-кот</p>':''}</div>`;
- document.body.append(el);const rows=[...el.querySelectorAll('li')],gap=380,T=rows.length*gap+520;let over=false;
+ document.body.append(el);const rows=[...el.querySelectorAll('li')],gap=850,T=rows.length*gap+900;let over=false;
  const end=()=>{if(over)return;over=true;removeEventListener('pointerdown',end,true);el.querySelector('h2').textContent='Готово';haptic('success');done();el.classList.add('out');setTimeout(()=>el.remove(),260)};
- rows.forEach((r,i)=>{r.style.animationDelay=`${120+i*gap}ms`;r.querySelector('em').style.animationDelay=`${120+i*gap+280}ms`;setTimeout(()=>!over&&haptic('select'),120+i*gap+280)});
+ rows.forEach((r,i)=>{r.style.animationDelay=`${120+i*gap}ms`;r.querySelector('em').style.animationDelay=`${120+i*gap+480}ms`;setTimeout(()=>!over&&haptic('select'),120+i*gap+480)});
  el.querySelector('.mkb i').style.animationDuration=`${T}ms`;
  addEventListener('pointerdown',end,{capture:true,passive:true});setTimeout(end,T+250)}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')goBack()});
