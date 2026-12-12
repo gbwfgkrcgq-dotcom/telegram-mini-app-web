@@ -5,7 +5,8 @@ export const qrSvg = (dark = '#178a4c') => `<svg viewBox="0 0 7 7" aria-hidden="
 let close = null;
 export const dismiss = () => close?.();
 
-export function hint(key, text, anchor, calm) {
+/* modal: подсказка по центру поверх размытого экрана; касание мимо только закрывает её и ничего не выбирает */
+export function hint(key, text, anchor, calm, modal) {
   try { if (sessionStorage.getItem('qh:' + key)) return; sessionStorage.setItem('qh:' + key, '1'); } catch { /* приватный режим: покажем, просто не запомним */ }
   if (!anchor?.getClientRects().length) return;
   close?.();
@@ -13,16 +14,18 @@ export function hint(key, text, anchor, calm) {
   box.className = 'qh';
   box.setAttribute('role', 'status');
   const hole = document.createElement('div');
-  hole.className = 'qd';
+  hole.className = modal ? 'qm' : 'qd';
   box.classList.add('wait');
   box.innerHTML = `<i>${qrSvg()}</i><span></span><canvas aria-hidden="true"></canvas>`;
   box.querySelector('span').textContent = text;
-  document.body.append(hole, box);
+  if (modal) { hole.append(box); document.body.append(hole); } else document.body.append(hole, box);
   const r = anchor.getBoundingClientRect(), w = box.offsetWidth, h = box.offsetHeight;
   /* Сначала затемняем экран, оставляя светлым только место, куда нажимать */
+  if (!modal) {
   Object.assign(hole.style, { left: `${r.left - 6 + scrollX}px`, top: `${r.top - 6 + scrollY}px`, width: `${r.width + 12}px`, height: `${r.height + 12}px` });
   box.style.left = `${Math.max(10, Math.min(innerWidth - w - 10, r.left + r.width / 2 - w / 2)) + scrollX}px`;
   box.style.top = `${Math.max(6, r.top - h / 2) + scrollY}px`;
+  }
 
   let gone = false, raf = 0, timer = 0;
   const hide = () => {
@@ -34,7 +37,7 @@ export function hint(key, text, anchor, calm) {
     close = null;
     box.classList.add('out');
     hole.classList.add('out');
-    setTimeout(() => { box.remove(); hole.remove(); }, 320);
+    setTimeout(() => { box.remove(); hole.remove(); }, modal ? 450 : 320);
   };
   close = hide;
   addEventListener('pointerdown', hide, { capture: true, passive: true });

@@ -2,7 +2,7 @@ import { connectTelegram, guardClosing, haptic, showScreen } from './telegram.js
 import { decodeClient } from './link.js?v=720b5bbd7d';
 import { loadMotion, playMotion } from './motion.js?v=a3036e3f88';
 import { playSplash } from './splash.js?v=6931879ad9';
-import { dismiss, hint, qrSvg } from './hint.js?v=2ba3a6a020';
+import { dismiss, hint, qrSvg } from './hint.js?v=f67c31fffa';
 
 /* Куда отправлять сборку */
 const recipient = 'myxagent';
@@ -416,7 +416,7 @@ function splashTargets(){
 function startSplash(){
  const rest=[$('.page'),$('.bar')];
  rest.forEach(e=>e.inert=true);
- void playSplash($('#hi'),splashTargets,()=>{rest.forEach(e=>e.inert=false);enter();showNote();if(S.picked)openFirst();else setTimeout(()=>!S.picked&&hint('niche','Выберите вашу сферу',$('#niches'),calm()),650)});
+ void playSplash($('#hi'),splashTargets,()=>{rest.forEach(e=>e.inert=false);enter();showNote();if(S.picked)openFirst();else setTimeout(()=>!S.picked&&hint('niche','Выберите вашу сферу',$('#niches'),calm(),true),650)});
 }
 /* Сначала рисуем страницу, потом подключаем Telegram: клиент не ждёт его скрипт */
 async function initialize() {

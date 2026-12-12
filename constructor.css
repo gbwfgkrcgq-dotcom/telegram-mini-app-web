@@ -497,6 +497,11 @@ input[type=range] { accent-color: var(--ac, var(--c)); }
 .qh.wait { visibility: hidden; animation: none; }
 .qd { position: absolute; z-index: 39; border-radius: 22px; pointer-events: none; box-shadow: 0 0 0 200vmax #050b08a6; animation: qdIn .4s ease-out; transition: opacity .3s; }
 .qd.out { opacity: 0; }
+.qm { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 20px; background: #050b08b8; -webkit-backdrop-filter: blur(9px); backdrop-filter: blur(9px); animation: qmIn .4s ease-out; transition: opacity .3s; touch-action: none; }
+.qm.out { opacity: 0; }
+.qm .qh { position: relative; left: auto; top: auto; padding: 12px 20px 12px 13px; font-size: 18px; gap: 11px; }
+.qm .qh i { width: 26px; height: 26px; }
+@keyframes qmIn { from { background: #050b0800; -webkit-backdrop-filter: blur(0); backdrop-filter: blur(0); } }
 @keyframes qdIn { from { box-shadow: 0 0 0 200vmax #050b0800; } }
 @keyframes qhIn { from { opacity: 0; transform: scale(.85); } }
 
