@@ -528,3 +528,7 @@ input[type=range] { accent-color: var(--ac, var(--c)); }
 @keyframes mkOk { from { opacity: 0; transform: scale(.3); } }
 
 .fw .snd .sm { margin-top: 6px; color: var(--soft); font-size: 14px; }
+
+/* Метка «Популярное» в первом ряду плитки, между значком и отметкой */
+.ts .t .pop { position: absolute; top: 10px; left: 38px; height: 22px; padding: 0 8px; border-radius: 999px; background: #ffd84d; color: #3b2c00; font-size: 11.5px; font-weight: 700; font-style: normal; line-height: 22px; letter-spacing: .01em; pointer-events: none; }
+@media (max-width: 379px) { .ts .t .pop { left: 34px; padding: 0 6px; font-size: 11px; } }
