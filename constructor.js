@@ -258,7 +258,7 @@ function paintTo(v){
  say.animate([{opacity:0,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:300,delay:T*.55,fill:'backwards',easing:'ease-out'});
  row.querySelector(`[data-v=${v}] i`).animate([{transform:'scale(.7)'},{transform:'scale(1.2)'},{transform:'none'}],{duration:380,easing:'ease-out'})}
 function side(){paint();$('#pl').innerHTML=$('#pr').innerHTML=art(S.n);
- document.documentElement.toggleAttribute('data-pick',!S.picked);$('#ttl').textContent=S.picked?'Что добавим?':'Чем вы занимаетесь?';$('#lead').textContent=S.picked?'Основа готова. Нажмите, что нравится.':'Покажем, каким может быть ваше приложение.';
+ document.documentElement.toggleAttribute('data-pick',!S.picked);$('#ttl').textContent=S.picked?'Что добавим?':'Чем вы занимаетесь?';$('#lead').textContent=S.picked?'Отметьте, что у вас уже есть и что хотели бы добавить.':'Покажем, каким может быть ваше приложение.';
  $('#again').hidden=!S.picked||Boolean(client);$('#own').hidden=!S.picked||S.n!=='other'||Boolean(client?.name);
  $('#niches').innerHTML=S.picked?'':Object.entries(NI).map(([k,x],i)=>`<button data-a="niche" data-v="${k}" style="--i:${i};--c:${x.c};--p2:${x.p};--p1:color-mix(in srgb,${x.c} 42%,#fff);--p3:color-mix(in srgb,${x.c} 52%,#140a18)">${art(k)}<span>${x.t.split(',')[0]}</span></button>`).join('');
  $('#funcs').innerHTML=S.picked?`<div class="cats${S.cat<0?'':' open'}" id="cats" role="group" aria-label="Категории">${CATS.map(([k,t,,list],i)=>{const n=list.filter(x=>S.f.includes(x)).length;return`<button data-a="cat" data-v="${i}" aria-pressed="${i===S.cat}">${ic(k)}<span>${t}</span>${n?`<em aria-label="выбрано ${n}">${n}</em>`:''}</button>`}).join('')}</div><div id="cat">${catBody()}</div>`:'';
